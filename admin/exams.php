@@ -125,6 +125,10 @@ if ($status !== '') {
     $params[] = $status;
 }
 
+$pageSize = (int)($_GET['page_size'] ?? 10);
+if (!in_array($pageSize, [10, 25, 50, 100], true)) $pageSize = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+
 $sql = 'SELECT e.id,e.title,e.status,e.total_score,e.created_at,e.archived_at,s.title subject_title,c.title class_title,u.full_name teacher_name,
         CASE WHEN e.random_per_student=1 THEN e.random_easy_count+e.random_medium_count+e.random_hard_count ELSE (SELECT COUNT(*) FROM questions q WHERE q.exam_id=e.id) END question_count,
         (SELECT COUNT(*) FROM attempts a WHERE a.exam_id=e.id) attempt_count
@@ -133,10 +137,21 @@ $sql = 'SELECT e.id,e.title,e.status,e.total_score,e.created_at,e.archived_at,s.
         LEFT JOIN classes c ON c.id=e.class_id
         LEFT JOIN users u ON u.id=e.created_by';
 if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
+$countSql = 'SELECT COUNT(*) FROM exams e LEFT JOIN subjects s ON s.id=e.subject_id LEFT JOIN classes c ON c.id=e.class_id LEFT JOIN users u ON u.id=e.created_by';
+if ($where) $countSql .= ' WHERE ' . implode(' AND ', $where);
+$countStmt = db()->prepare($countSql);
+$countStmt->execute($params);
+$totalExams = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($totalExams / $pageSize));
+if ($page > $totalPages) $page = $totalPages;
+$offset = ($page - 1) * $pageSize;
 $sql .= ' ORDER BY e.id DESC';
+$sql .= ' LIMIT ' . $pageSize . ' OFFSET ' . $offset;
 $stmt = db()->prepare($sql);
 $stmt->execute($params);
 $exams = $stmt->fetchAll();
+$paginationParams = ['q' => $search, 'class_id' => $classId, 'subject_id' => $subjectId, 'teacher_id' => $teacherId, 'status' => $status, 'archived' => $archiveView ? '1' : '', 'page_size' => $pageSize];
+$paginationBase = 'admin/exams.php?' . http_build_query($paginationParams);
 
 $classes = db()->query('SELECT id,title FROM classes ORDER BY title')->fetchAll();
 $subjects = db()->query('SELECT id,title FROM subjects ORDER BY title')->fetchAll();
@@ -207,21 +222,29 @@ require __DIR__ . '/../partials/header.php';
             <button class="btn btn-primary" type="submit">اعمال فیلتر</button>
             <a class="btn btn-light" href="<?= e(url('admin/exams.php')) ?>">پاک‌کردن</a>
         </div>
+        <div class="form-group">
+            <label for="filter-page-size">تعداد در هر صفحه</label>
+            <select id="filter-page-size" name="page_size">
+                <?php foreach ([10, 25, 50, 100] as $size): ?>
+                    <option value="<?= $size ?>" <?= $pageSize === $size ? 'selected' : '' ?>><?= number_format($size) ?> آزمون</option>
+                <?php endforeach; ?>
+            </select>
+        </div>
     </form>
-    <p class="muted exam-filter-count">تعداد آزمون‌های منطبق: <?= number_format(count($exams)) ?></p>
+    <p class="muted exam-filter-count">تعداد آزمون‌های منطبق: <?= number_format($totalExams) ?></p>
 </div>
 
 <div class="card table-wrap">
     <table class="table">
         <thead>
-            <tr><?php if (count($exams) > 10): ?><th>ردیف</th><?php endif; ?><th>آزمون</th><th>درس / کلاس</th><th>معلم</th><th>پرسش</th><th>تلاش</th><th>وضعیت</th><th>بایگانی</th><th>عملیات</th></tr>
+            <tr><?php if ($totalExams > 10): ?><th>ردیف</th><?php endif; ?><th>آزمون</th><th>درس / کلاس</th><th>معلم</th><th>پرسش</th><th>تلاش</th><th>وضعیت</th><th>بایگانی</th><th>عملیات</th></tr>
         </thead>
         <tbody>
         <?php if (!$exams): ?>
-            <tr><td colspan="<?= count($exams) > 10 ? 9 : 8 ?>" class="muted text-center">آزمونی با این فیلترها پیدا نشد.</td></tr>
+            <tr><td colspan="<?= $totalExams > 10 ? 9 : 8 ?>" class="muted text-center">آزمونی با این فیلترها پیدا نشد.</td></tr>
         <?php else: foreach ($exams as $rowIndex => $exam): ?>
             <tr>
-                <?php if (count($exams) > 10): ?><td><?= number_format($rowIndex + 1) ?></td><?php endif; ?>
+                <?php if ($totalExams > 10): ?><td><?= number_format($offset + $rowIndex + 1) ?></td><?php endif; ?>
                 <td><strong><?= e($exam['title']) ?></strong><br><small class="muted">نمره کل: <?= format_score($exam['total_score']) ?> — <?= e($exam['created_at']) ?></small></td>
                 <td><?= e($exam['subject_title'] ?? 'بدون درس') ?> / <?= e($exam['class_title'] ?? 'بدون کلاس') ?></td>
                 <td><?= e($exam['teacher_name'] ?? '—') ?></td>
@@ -256,4 +279,16 @@ require __DIR__ . '/../partials/header.php';
         </tbody>
     </table>
 </div>
+<?php if ($totalPages > 1): ?>
+    <nav class="pagination" aria-label="صفحه‌بندی آزمون‌ها">
+        <span class="muted">نمایش <?= number_format($offset + 1) ?> تا <?= number_format(min($offset + $pageSize, $totalExams)) ?> از <?= number_format($totalExams) ?> آزمون</span>
+        <div class="pagination-links">
+            <?php if ($page > 1): ?><a class="btn btn-light btn-sm" href="<?= e(url($paginationBase . '&page=' . ($page - 1))) ?>">قبلی</a><?php endif; ?>
+            <?php for ($number = max(1, $page - 2); $number <= min($totalPages, $page + 2); $number++): ?>
+                <a class="btn btn-sm <?= $number === $page ? 'btn-primary' : 'btn-light' ?>" href="<?= e(url($paginationBase . '&page=' . $number)) ?>"<?= $number === $page ? ' aria-current="page"' : '' ?>><?= number_format($number) ?></a>
+            <?php endfor; ?>
+            <?php if ($page < $totalPages): ?><a class="btn btn-light btn-sm" href="<?= e(url($paginationBase . '&page=' . ($page + 1))) ?>">بعدی</a><?php endif; ?>
+        </div>
+    </nav>
+<?php endif; ?>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
