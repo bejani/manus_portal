@@ -117,6 +117,29 @@ function normalize_mobile(string $mobile): string { $mobile = strtr($mobile, ['�
 function get_int(string $key): int { return max(0, (int)($_GET[$key] ?? 0)); }
 function format_score($score): string { return number_format((float)$score, 2, '.', ''); }
 
+function format_attempt_duration(?string $startedAt, ?string $submittedAt): string
+{
+    if ($startedAt === null || $submittedAt === null || trim($startedAt) === '' || trim($submittedAt) === '') return '—';
+    foreach ([$startedAt, $submittedAt] as $value) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value)) return '—';
+    }
+    $start = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $startedAt);
+    $startErrors = DateTimeImmutable::getLastErrors();
+    $end = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $submittedAt);
+    $endErrors = DateTimeImmutable::getLastErrors();
+    if (!$start || !$end || ($startErrors !== false && ($startErrors['warning_count'] || $startErrors['error_count'])) || ($endErrors !== false && ($endErrors['warning_count'] || $endErrors['error_count']))) return '—';
+    $seconds = $end->getTimestamp() - $start->getTimestamp();
+    if ($seconds < 0) return '—';
+    $hours = intdiv($seconds, 3600);
+    $minutes = intdiv($seconds % 3600, 60);
+    $remainingSeconds = $seconds % 60;
+    $parts = [];
+    if ($hours > 0) $parts[] = number_format($hours) . ' ساعت';
+    if ($minutes > 0) $parts[] = number_format($minutes) . ' دقیقه';
+    if ($remainingSeconds > 0 || !$parts) $parts[] = number_format($remainingSeconds) . ' ثانیه';
+    return implode(' و ', $parts);
+}
+
 function teacher_can_use_subject(int $teacherId, int $subjectId): bool
 {
     $stmt = db()->prepare("SELECT COUNT(*) FROM subjects s WHERE s.id=? AND s.is_active=1 AND EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.subject_id=s.id AND cs.teacher_id=?)");
