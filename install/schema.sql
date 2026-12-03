@@ -128,6 +128,7 @@ CREATE TABLE attempts (
   revoked_at DATETIME NULL,
   revoked_by INT UNSIGNED NULL,
   started_at DATETIME NOT NULL,
+  deadline_at DATETIME NULL,
   submitted_at DATETIME NULL,
   status ENUM('in_progress','submitted','reviewed') NOT NULL DEFAULT 'in_progress',
   score DECIMAL(6,2) NULL,
