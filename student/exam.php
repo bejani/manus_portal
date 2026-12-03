@@ -26,9 +26,10 @@ else{
     $guard=$pdo->prepare('SELECT id,attempt_no FROM attempts WHERE exam_id=? AND student_id=? AND revoked_at IS NULL ORDER BY attempt_no DESC,id DESC FOR UPDATE');$guard->execute([$eid,$sid]);$locked=$guard->fetchAll();
     $attemptNo=count($locked)+1;
     if($attemptNo>$maxAttempts){$grant=$pdo->prepare('SELECT id FROM exam_retake_grants WHERE exam_id=? AND student_id=? AND used_at IS NULL ORDER BY id LIMIT 1 FOR UPDATE');$grant->execute([$eid,$sid]);$grantId=(int)$grant->fetchColumn();if(!$grantId){$pdo->rollBack();redirect('student/index.php');}}
-    $now=date('Y-m-d H:i:s');
     $now=date('Y-m-d H:i:s');$deadlineAt=date('Y-m-d H:i:s',strtotime($now)+((int)$exam['duration_minutes']*60));
     $ins=$pdo->prepare('INSERT INTO attempts(exam_id,student_id,attempt_no,started_at,deadline_at,status,score,percentage) VALUES(?,?,?,?,?,"in_progress",0,0)');
+    $ins->execute([$eid,$sid,$attemptNo,$now,$deadlineAt]);$aid=(int)$pdo->lastInsertId();
+    if($aid<1){throw new RuntimeException('تلاش جدید ایجاد نشد.');}
     if((int)($exam['random_per_student']??0)===1){
       $used=$pdo->prepare('SELECT DISTINCT q.bank_question_id FROM questions q JOIN attempt_questions aq ON aq.question_id=q.id JOIN attempts a ON a.id=aq.attempt_id WHERE a.exam_id=? AND a.student_id=? AND q.bank_question_id IS NOT NULL');
       $used->execute([$eid,$sid]);$usedIds=array_map('intval',$used->fetchAll(PDO::FETCH_COLUMN));
