@@ -131,9 +131,11 @@ CREATE TABLE attempts (
   deadline_at DATETIME NULL,
   submitted_at DATETIME NULL,
   status ENUM('in_progress','submitted','reviewed') NOT NULL DEFAULT 'in_progress',
+  active_slot TINYINT GENERATED ALWAYS AS (CASE WHEN status = 'in_progress' AND revoked_at IS NULL THEN 1 ELSE NULL END) STORED,
   score DECIMAL(6,2) NULL,
   percentage DECIMAL(6,2) NULL,
   teacher_feedback TEXT NULL,
+  UNIQUE KEY uq_attempt_active_student_exam (exam_id, student_id, active_slot),
   INDEX idx_attempt_exam_student_no (exam_id, student_id, attempt_no),
   INDEX idx_attempt_student (student_id, status),
   INDEX idx_attempt_exam (exam_id, status)
