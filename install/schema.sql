@@ -148,6 +148,15 @@ CREATE TABLE attempt_questions (
   INDEX idx_attempt_questions_order (attempt_id, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE attempt_drafts (
+  attempt_id INT UNSIGNED NOT NULL,
+  question_id INT UNSIGNED NOT NULL,
+  answer_value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (attempt_id, question_id),
+  INDEX idx_attempt_drafts_updated (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE answers (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   attempt_id INT UNSIGNED NOT NULL,
