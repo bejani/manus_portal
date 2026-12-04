@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../lib/bootstrap.php';
 require_once __DIR__ . '/../lib/attempt_policy.php';
 require_role('admin');
-$grade = post_string('grade', 30);
-$field = post_string('field_name', 150);
+$gradeValue = $_GET['grade'] ?? '';
+$grade = is_string($gradeValue) ? text_substr(trim($gradeValue), 0, 30) : '';
+$fieldValue = $_GET['field_name'] ?? '';
+$field = is_string($fieldValue) ? text_substr(trim($fieldValue), 0, 150) : '';
 $classId = get_int('class_id');
 $classes = db()->query('SELECT id,title,grade_level,field_name FROM classes ORDER BY title')->fetchAll();
 $where = [best_completed_attempt_condition('a')]; $params = [];

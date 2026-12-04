@@ -79,6 +79,8 @@ body{margin:0;background:linear-gradient(135deg,var(--bg),#edf2f9);color:var(--t
 .admin-stat-subjects{background:linear-gradient(135deg,#047857,#10b981);color:#fff}
 .admin-stat-exams{background:linear-gradient(135deg,#c2410c,#f97316);color:#fff}
 .admin-stat-attempts{background:linear-gradient(135deg,#be185d,#ec4899);color:#fff}
+.admin-stat-progress{background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff}
+.admin-stat-results{background:linear-gradient(135deg,#047857,#10b981);color:#fff}
 .admin-stat-average{background:linear-gradient(135deg,#3730a3,#6366f1);color:#fff}
 @media(max-width:620px){.admin-stat-card{min-height:116px;padding:16px}.admin-stat-card strong{font-size:1.85rem}}
 
