@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/attempt_policy.php';
 require_role('admin');
 
 $summary = [
@@ -13,7 +14,8 @@ $summary = [
     'attempts' => (int) db()->query("SELECT COUNT(*) FROM attempts WHERE status IN ('submitted','reviewed') AND revoked_at IS NULL")->fetchColumn(),
     'pending_short' => (int) db()->query("SELECT COUNT(*) FROM answers a JOIN questions q ON q.id=a.question_id JOIN attempts at ON at.id=a.attempt_id WHERE q.question_type='short' AND a.awarded_score IS NULL AND at.revoked_at IS NULL")->fetchColumn(),
 ];
-$avgScore = (float) (db()->query("SELECT COALESCE(AVG(percentage),0) FROM attempts WHERE status IN ('submitted','reviewed') AND revoked_at IS NULL")->fetchColumn() ?: 0);
+$bestCondition = best_completed_attempt_condition('a');
+$avgScore = (float) (db()->query("SELECT COALESCE(AVG(a.percentage),0) FROM attempts a WHERE $bestCondition")->fetchColumn() ?: 0);
 $recentStmt = db()->query("SELECT e.id,e.title,e.status,e.created_at,s.title subject_title,c.title class_title,CASE WHEN e.random_per_student=1 THEN e.random_easy_count+e.random_medium_count+e.random_hard_count ELSE (SELECT COUNT(*) FROM questions q WHERE q.exam_id=e.id) END question_count,(SELECT COUNT(*) FROM attempts a WHERE a.exam_id=e.id AND a.revoked_at IS NULL) attempt_count FROM exams e LEFT JOIN subjects s ON s.id=e.subject_id LEFT JOIN classes c ON c.id=e.class_id WHERE e.archived_at IS NULL ORDER BY e.id DESC LIMIT 8");
 $recentExams = $recentStmt->fetchAll();
 $title = 'داشبورد مدیر';
@@ -40,7 +42,7 @@ require __DIR__ . '/../partials/header.php';
     <div class="admin-stat-card admin-stat-subjects"><span class="admin-stat-icon" aria-hidden="true"></span><div class="admin-stat-label">درس‌های فعال</div><strong><?= number_format($summary['subjects']) ?></strong><span>محتوای آموزشی قابل استفاده</span></div>
     <div class="admin-stat-card admin-stat-exams"><span class="admin-stat-icon" aria-hidden="true"></span><div class="admin-stat-label">آزمون‌ها</div><strong><?= number_format($summary['exams']) ?></strong><span><?= number_format($summary['published']) ?> آزمون منتشرشده</span></div>
     <div class="admin-stat-card admin-stat-attempts"><span class="admin-stat-icon" aria-hidden="true"></span><div class="admin-stat-label">دفعات شرکت</div><strong><?= number_format($summary['attempts']) ?></strong><span>تلاش معتبر ثبت‌شده</span></div>
-    <div class="admin-stat-card admin-stat-average"><span class="admin-stat-icon" aria-hidden="true"></span><div class="admin-stat-label">میانگین عملکرد</div><strong><?= format_score($avgScore) ?>%</strong><span>بر اساس کارنامه‌های معتبر</span></div>
+    <div class="admin-stat-card admin-stat-average"><span class="admin-stat-icon" aria-hidden="true"></span><div class="admin-stat-label">میانگین عملکرد</div><strong><?= format_score($avgScore) ?>%</strong><span>بر اساس بهترین کارنامهٔ نهایی هر دانش‌آموز در هر آزمون</span></div>
 </div>
 <section class="admin-section admin-attention"><div class="section-heading"><div><span class="eyebrow">نیازمند اقدام</span><h2>وضعیت بررسی</h2></div><span class="admin-quick-hint">نمای کلی امروز</span></div><div class="admin-attention-grid"><div class="admin-alert-stat"><strong><?= number_format($summary['pending_short']) ?></strong><div><span>پاسخ کوتاه در انتظار بررسی معلم</span><a class="btn btn-sm btn-primary" href="<?= e(url('teacher/results.php')) ?>">مشاهده نتایج</a></div></div><div class="admin-alert-stat"><strong><?= number_format($summary['published']) ?></strong><div><span>آزمون فعال برای دانش‌آموزان</span><a class="btn btn-sm btn-light" href="<?= e(url('admin/exams.php')) ?>">مدیریت آزمون‌ها</a></div></div></div></section>
 <section class="admin-section"><div class="section-heading"><div><span class="eyebrow">نمای کلی</span><h2>آخرین آزمون‌ها</h2></div><a class="btn btn-sm btn-light" href="<?= e(url('admin/exams.php')) ?>">مشاهده همه</a></div><div class="card table-wrap"><table class="table"><thead><tr><th>آزمون</th><th>درس / کلاس</th><th>سؤال</th><th>تلاش</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody><?php if (!$recentExams): ?><tr><td colspan="6" class="muted text-center">هنوز آزمونی ثبت نشده است.</td></tr><?php else: foreach ($recentExams as $exam): ?><tr><td><strong><?= e($exam['title']) ?></strong><br><small class="muted"><?= e($exam['created_at']) ?></small></td><td><?= e($exam['subject_title'] ?? '—') ?> / <?= e($exam['class_title'] ?? '—') ?></td><td><?= e((string) $exam['question_count']) ?></td><td><?= e((string) $exam['attempt_count']) ?></td><td><span class="badge <?= e($exam['status']) ?>"><?= e($exam['status']) ?></span></td><td><a class="btn btn-sm btn-light" href="<?= e(url('admin/exam_preview.php?id=' . $exam['id'])) ?>">پیش‌نمایش</a><a class="btn btn-sm btn-primary" href="<?= e(url('teacher/results.php?exam_id=' . $exam['id'])) ?>">نتایج</a></td></tr><?php endforeach; endif; ?></tbody></table></div></section>

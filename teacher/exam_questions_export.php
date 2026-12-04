@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/attempt_policy.php';
 require_role('teacher', 'admin');
 
 $uid = (int)current_user()['id'];
@@ -16,10 +17,10 @@ if (!$exam) {
 }
 
 if ((int)($exam['random_per_student'] ?? 0) === 1) {
-    $stmt = db()->prepare('SELECT MIN(q.id) id,q.question_text,q.chapter,q.question_type,COUNT(a.id) responses,SUM(CASE WHEN a.is_correct=1 THEN 1 ELSE 0 END) correct_count FROM questions q LEFT JOIN answers a ON a.question_id=q.id WHERE q.exam_id=? AND EXISTS (SELECT 1 FROM attempt_questions aq WHERE aq.question_id=q.id) GROUP BY COALESCE(q.bank_question_id,q.id),q.question_text,q.chapter,q.question_type ORDER BY MIN(q.sort_order),MIN(q.id)');
+    $stmt = db()->prepare("SELECT MIN(q.id) id,q.question_text,q.chapter,q.question_type,COUNT(a.id) responses,SUM(CASE WHEN a.is_correct=1 THEN 1 ELSE 0 END) correct_count FROM questions q LEFT JOIN answers a ON a.question_id=q.id AND EXISTS (SELECT 1 FROM attempts at WHERE at.id=a.attempt_id AND ".best_completed_attempt_condition('at').") WHERE q.exam_id=? AND EXISTS (SELECT 1 FROM attempt_questions aq WHERE aq.question_id=q.id) GROUP BY COALESCE(q.bank_question_id,q.id),q.question_text,q.chapter,q.question_type ORDER BY MIN(q.sort_order),MIN(q.id)");
     $stmt->execute([$examId]);
 } else {
-    $stmt = db()->prepare('SELECT q.question_text,q.chapter,q.question_type,COUNT(a.id) responses,SUM(CASE WHEN a.is_correct=1 THEN 1 ELSE 0 END) correct_count FROM questions q LEFT JOIN answers a ON a.question_id=q.id LEFT JOIN attempts at ON at.id=a.attempt_id AND at.exam_id=? WHERE q.exam_id=? GROUP BY q.id,q.question_text,q.chapter,q.question_type,q.sort_order ORDER BY q.sort_order,q.id');
+    $stmt = db()->prepare("SELECT q.question_text,q.chapter,q.question_type,COUNT(a.id) responses,SUM(CASE WHEN a.is_correct=1 THEN 1 ELSE 0 END) correct_count FROM questions q LEFT JOIN answers a ON a.question_id=q.id AND EXISTS (SELECT 1 FROM attempts at WHERE at.id=a.attempt_id AND at.exam_id=? AND ".best_completed_attempt_condition('at').") WHERE q.exam_id=? GROUP BY q.id,q.question_text,q.chapter,q.question_type,q.sort_order ORDER BY q.sort_order,q.id");
     $stmt->execute([$examId, $examId]);
 }
 $questions = $stmt->fetchAll();

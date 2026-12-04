@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/attempt_policy.php';
 require_role('teacher', 'admin');
 
 $examId = get_int('exam_id');
@@ -29,7 +30,7 @@ $statement = db()->prepare(
      JOIN exams e ON e.id = a.exam_id
      JOIN users u ON u.id = a.student_id
      WHERE a.exam_id = ?
-       AND a.revoked_at IS NULL$ownerFilter
+       AND " . best_completed_attempt_condition('a') . "$ownerFilter
      ORDER BY a.score DESC"
 );
 $statement->execute($params);
@@ -54,7 +55,7 @@ require __DIR__ . '/../partials/header.php';
         <thead>
             <tr>
                 <?php if (count($rows) > 10): ?><th>ردیف</th><?php endif; ?>
-                <th>دانش‌آموز</th><th>موبایل</th><th>وضعیت</th><th>نمره</th><th>درصد</th><th>مدت پاسخ‌گویی</th><th>ثبت</th><th>داوری</th>
+                <th>دانش‌آموز</th><th>موبایل</th><th>وضعیت</th><th>نمره نهایی (بهترین تلاش تکمیل‌شده)</th><th>درصد</th><th>مدت پاسخ‌گویی</th><th>ثبت</th><th>داوری</th>
             </tr>
         </thead>
         <tbody>

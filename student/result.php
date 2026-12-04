@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/attempt_policy.php';
 require_role('student', 'teacher', 'admin');
 $aid = get_int('id');
 $viewerRole = (string)(current_user()['role'] ?? '');
@@ -16,13 +17,13 @@ if ($viewerRole === 'student') {
 $attempt = $s->fetch();
 if (!$attempt) exit('کارنامه پیدا نشد یا دسترسی ندارید.');
 if ($viewerRole === 'student') {
-    $bestAttemptStmt = db()->prepare("SELECT id,attempt_no,score,percentage FROM attempts WHERE exam_id=? AND student_id=? AND revoked_at IS NULL AND status IN ('submitted','reviewed') ORDER BY COALESCE(score,0) DESC, id DESC LIMIT 1");
+    $bestAttemptStmt = db()->prepare("SELECT a.id,a.attempt_no,a.score,a.percentage FROM attempts a WHERE a.exam_id=? AND a.student_id=? AND " . best_completed_attempt_condition('a') . " ORDER BY a.score DESC,a.attempt_no DESC,a.id DESC LIMIT 1");
     $bestAttemptStmt->execute([(int)$attempt['exam_id'], (int)current_user()['id']]);
     $bestAttempt = $bestAttemptStmt->fetch() ?: $attempt;
-    $attemptsStmt = db()->prepare('SELECT COUNT(*) FROM attempts WHERE exam_id=? AND student_id=? AND revoked_at IS NULL');
+    $attemptsStmt = db()->prepare('SELECT COUNT(*) FROM attempts WHERE exam_id=? AND student_id=?');
     $attemptsStmt->execute([(int)$attempt['exam_id'], (int)current_user()['id']]);
     $attemptCount = (int)$attemptsStmt->fetchColumn();
-    $maxAttempts = max(1, (int)($attempt['max_attempts'] ?? 1));
+    $maxAttempts = max(1, (int)($attempt['max_attempts'] ?? 2));
     $attemptsRemaining = max(0, $maxAttempts - $attemptCount);
     $attemptHistoryStmt = db()->prepare('SELECT id,attempt_no,status,score,percentage,submitted_at,revoked_at FROM attempts WHERE exam_id=? AND student_id=? ORDER BY attempt_no ASC,id ASC');
     $attemptHistoryStmt->execute([(int)$attempt['exam_id'], (int)current_user()['id']]);
@@ -41,7 +42,7 @@ if ($viewerRole === 'student') {
         $otherBestAttempt = null;
         foreach ($attemptHistory as $candidate) {
             if ((int)$candidate['id'] === $aid || !empty($candidate['revoked_at']) || !in_array($candidate['status'], ['submitted', 'reviewed'], true)) continue;
-            if ($otherBestAttempt === null || (float)($candidate['percentage'] ?? 0) > (float)($otherBestAttempt['percentage'] ?? 0)) $otherBestAttempt = $candidate;
+            if ($otherBestAttempt === null || (float)($candidate['score'] ?? 0) > (float)($otherBestAttempt['score'] ?? 0) || ((float)($candidate['score'] ?? 0) === (float)($otherBestAttempt['score'] ?? 0) && ((int)$candidate['attempt_no'] > (int)$otherBestAttempt['attempt_no'] || ((int)$candidate['attempt_no'] === (int)$otherBestAttempt['attempt_no'] && (int)$candidate['id'] > (int)$otherBestAttempt['id'])))) $otherBestAttempt = $candidate;
         }
         if ($otherBestAttempt !== null) {
             $comparisonDelta = (float)($attempt['percentage'] ?? 0) - (float)($otherBestAttempt['percentage'] ?? 0);

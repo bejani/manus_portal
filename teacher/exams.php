@@ -43,7 +43,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$action=post_string('actio
    'created_by'=>$uid,
   ];
   if(isset($available['max_attempts'])){
-   $examData['max_attempts']=1;
+   $examData['max_attempts']=2;
   }
   if(isset($available['score_policy'])){
    $examData['score_policy']='best';

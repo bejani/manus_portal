@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/attempt_policy.php';
 require_role('teacher', 'admin');
 
 $uid = (int)current_user()['id'];
@@ -16,15 +17,11 @@ if (!$exam) exit('گزارش پیدا نشد یا دسترسی ندارید.');
 $stmt = db()->prepare("SELECT a.student_id,u.full_name,a.score
     FROM attempts a
     JOIN users u ON u.id=a.student_id
-    WHERE a.exam_id=? AND a.revoked_at IS NULL AND a.status IN ('submitted','reviewed')
-    ORDER BY a.student_id ASC, COALESCE(a.score,0) DESC, a.id DESC");
+    WHERE a.exam_id=? AND " . best_completed_attempt_condition('a') . "
+    ORDER BY a.student_id ASC, a.score DESC, a.attempt_no DESC, a.id DESC");
 $stmt->execute([$examId]);
 $rows = [];
-$seen = [];
 foreach ($stmt->fetchAll() as $row) {
-    $studentId = (int)$row['student_id'];
-    if (isset($seen[$studentId])) continue;
-    $seen[$studentId] = true;
     $rows[] = [$row['full_name'], number_format((float)($row['score'] ?? 0), 2, '.', '')];
 }
 usort($rows, static fn($a, $b) => strcmp((string)$a[0], (string)$b[0]));
@@ -51,7 +48,7 @@ $maxScore = rtrim(rtrim(number_format((float)$exam['total_score'], 2, '.', ''), 
 <body>
 <table dir="rtl">
   <thead>
-    <tr><th>نام دانش‌آموز</th><th>نمره از <?= $escape($maxScore) ?></th></tr>
+    <tr><th>نام دانش‌آموز</th><th>نمرهٔ نهایی (بهترین تلاش تکمیل‌شده) از <?= $escape($maxScore) ?></th></tr>
   </thead>
   <tbody>
   <?php foreach ($rows as [$name, $score]): ?>
