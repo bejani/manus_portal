@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
 require_once __DIR__ . '/../lib/attempt_policy.php';
+require_once __DIR__ . '/../lib/spreadsheet_export.php';
 require_role('teacher', 'admin');
 
 $uid = (int)current_user()['id'];
@@ -30,7 +31,7 @@ $filename = 'exam_scores_' . $examId . '_' . date('Ymd_His') . '.xls';
 header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: no-store, no-cache, must-revalidate');
-$escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value) => spreadsheet_html_text($value);
 $maxScore = rtrim(rtrim(number_format((float)$exam['total_score'], 2, '.', ''), '0'), '.');
 ?>
 <!DOCTYPE html>
@@ -42,6 +43,7 @@ $maxScore = rtrim(rtrim(number_format((float)$exam['total_score'], 2, '.', ''), 
   table { border-collapse: collapse; direction: rtl; }
   th, td { border: 1px solid #777; padding: 5px 10px; }
   th { background: #e8e8e8; font-weight: bold; }
+  td.text { mso-number-format: "\@"; }
   td.score { mso-number-format: "0.00"; text-align: center; }
 </style>
 </head>
@@ -52,7 +54,7 @@ $maxScore = rtrim(rtrim(number_format((float)$exam['total_score'], 2, '.', ''), 
   </thead>
   <tbody>
   <?php foreach ($rows as [$name, $score]): ?>
-    <tr><td><?= $escape($name) ?></td><td class="score"><?= $escape($score) ?></td></tr>
+    <tr><td class="text"><?= $escape($name) ?></td><td class="score"><?= $escape($score) ?></td></tr>
   <?php endforeach; ?>
   </tbody>
 </table>

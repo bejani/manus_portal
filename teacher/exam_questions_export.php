@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
 require_once __DIR__ . '/../lib/attempt_policy.php';
+require_once __DIR__ . '/../lib/spreadsheet_export.php';
 require_role('teacher', 'admin');
 
 $uid = (int)current_user()['id'];
@@ -30,7 +31,7 @@ $filename = 'exam_question_analysis_' . $examId . '_' . date('Ymd_His') . '.xls'
 header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: no-store, no-cache, must-revalidate');
-$escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value) => spreadsheet_html_text($value);
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -42,7 +43,8 @@ $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES | ENT
   th, td { border: 1px solid #777; padding: 5px 10px; vertical-align: top; }
   th { background: #e8e8e8; font-weight: bold; }
   td.number, td.percent { mso-number-format: "0.00"; text-align: center; }
-  td.prompt { mso-number-format: "\@"; min-width: 300px; }
+  td.text, td.prompt { mso-number-format: "\@"; }
+  td.prompt { min-width: 300px; }
 </style>
 </head>
 <body>
@@ -57,8 +59,8 @@ $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES | ENT
   ?>
     <tr>
       <td class="number"><?= $index + 1 ?></td>
-      <td><?= $escape($labels[$question['question_type']] ?? $question['question_type']) ?></td>
-      <td><?= $escape($question['chapter'] ?? '—') ?></td>
+      <td class="text"><?= $escape($labels[$question['question_type']] ?? $question['question_type']) ?></td>
+      <td class="text"><?= $escape($question['chapter'] ?? '—') ?></td>
       <td class="prompt"><?= $escape($question['question_text']) ?></td>
       <td class="number"><?= $responses ?></td>
       <td class="percent"><?= number_format($successRate, 2, '.', '') ?></td>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
 require_once __DIR__ . '/../lib/attempt_policy.php';
+require_once __DIR__ . '/../lib/spreadsheet_export.php';
 require_role('admin');
 
 $classId = get_int('class_id');
@@ -64,16 +65,12 @@ $examRows = $examStmt->fetchAll();
 
 function analytics_xls_cell($value): string
 {
-    $text = (string) $value;
-    if (preg_match('/^[\\s\\p{Z}]*[=+\\-@]/u', $text) === 1) {
-        $text = "'" . $text;
-    }
-    return '"' . str_replace('"', '""', $text) . '"';
+    return spreadsheet_tsv_cell($value);
 }
 
 function analytics_xls_row(array $values): string
 {
-    return implode("\t", array_map('analytics_xls_cell', $values)) . "\n";
+    return spreadsheet_tsv_row($values);
 }
 
 header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
