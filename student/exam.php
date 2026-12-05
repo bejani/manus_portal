@@ -3,6 +3,7 @@ require_once __DIR__ . '/../lib/bootstrap.php';
 require_role('student');
 require_once __DIR__ . '/../lib/exam_randomizer.php';
 require_once __DIR__ . '/../lib/attempt_timing.php';
+require_once __DIR__ . '/../lib/attempt_policy.php';
 $sid=(int)current_user()['id']; $eid=get_int('id'); $pdo=db();
 $st=$pdo->prepare("SELECT e.*,s.title subject_title,c.title class_title FROM exams e JOIN subjects s ON s.id=e.subject_id JOIN classes c ON c.id=e.class_id JOIN class_students cs ON cs.class_id=e.class_id AND cs.student_id=? WHERE e.id=? AND e.archived_at IS NULL AND e.status='published'");
 $st->execute([$sid,$eid]); $exam=$st->fetch();
@@ -11,12 +12,12 @@ $nowTs=time(); $startTs=!empty($exam['starts_at'])?strtotime($exam['starts_at'])
 $st=$pdo->prepare('SELECT * FROM attempts WHERE exam_id=? AND student_id=? ORDER BY attempt_no DESC,id DESC');$st->execute([$eid,$sid]);$attempts=$st->fetchAll();
 $isFinalSubmission=$_SERVER['REQUEST_METHOD']==='POST'&&post_string('action')!=='autosave';$postedAttemptId=$isFinalSubmission?(int)($_POST['attempt_id']??0):0;
 if($isFinalSubmission){verify_csrf();if($postedAttemptId<1){flash('error','شناسهٔ تلاش برای ثبت معتبر نیست.');redirect('student/index.php');}$postedAttemptStmt=$pdo->prepare('SELECT id,status FROM attempts WHERE id=? AND exam_id=? AND student_id=? AND revoked_at IS NULL');$postedAttemptStmt->execute([$postedAttemptId,$eid,$sid]);$postedAttempt=$postedAttemptStmt->fetch();if(!$postedAttempt){flash('error','تلاش برای ثبت پیدا نشد یا دیگر معتبر نیست.');redirect('student/index.php');}if(in_array($postedAttempt['status'],['submitted','reviewed'],true)){redirect('student/result.php?id='.$postedAttemptId.'&submitted=1');}if($postedAttempt['status']!=='in_progress'){flash('error','این تلاش دیگر در وضعیت پاسخ‌گویی نیست.');redirect('student/index.php');}}
-$maxAttempts=max(1,(int)($exam['max_attempts']??2));$attemptCount=count($attempts);
+$maxAttempts=exam_attempt_limit($exam);$attemptCount=count($attempts);
 $activeAttempt=null;foreach($attempts as $existing){if(empty($existing['revoked_at'])&&($existing['status']??'')==='in_progress'){$activeAttempt=$existing;break;}}
 $deadlineAt=null;
 if($activeAttempt){$startedAtTs=strtotime((string)$activeAttempt['started_at']);$deadlineAt=!empty($activeAttempt['deadline_at'])?(string)$activeAttempt['deadline_at']:($startedAtTs!==false?date('Y-m-d H:i:s',$startedAtTs+((int)$exam['duration_minutes']*60)):null);if(!attempt_deadline_allows_submission($deadlineAt,$nowTs,$submissionGraceSeconds)){flash('error','مهلت این تلاش به پایان رسیده است و دیگر امکان ثبت پاسخ نیست. برای بررسی وضعیت با معلم هماهنگ کنید.');redirect('student/index.php');}}
 if(!$activeAttempt){if($startTs&&$nowTs<$startTs)exit('این آزمون هنوز شروع نشده است. زمان شروع: '.e($exam['starts_at']));if($endTs&&$nowTs>$endTs)exit('مهلت شرکت در این آزمون به پایان رسیده است.');}
-if($attemptCount>=$maxAttempts&&!$activeAttempt){$chosenStmt=$pdo->prepare("SELECT id FROM attempts WHERE exam_id=? AND student_id=? AND revoked_at IS NULL AND status IN ('submitted','reviewed') ORDER BY COALESCE(score,0) DESC,attempt_no DESC,id DESC LIMIT 1");$chosenStmt->execute([$eid,$sid]);$chosenId=(int)$chosenStmt->fetchColumn();redirect($chosenId>0?'student/result.php?id='.$chosenId:'student/index.php');}
+if($attemptCount>=$maxAttempts&&!$activeAttempt){$chosenStmt=$pdo->prepare("SELECT a.id FROM attempts a WHERE a.exam_id=? AND a.student_id=? AND " . best_completed_attempt_condition('a') . " ORDER BY " . best_completed_attempt_order('a') . " LIMIT 1");$chosenStmt->execute([$eid,$sid]);$chosenId=(int)$chosenStmt->fetchColumn();redirect($chosenId>0?'student/result.php?id='.$chosenId:'student/index.php');}
 $attemptNo=1;foreach($attempts as $previousAttempt){$attemptNo=max($attemptNo,(int)($previousAttempt['attempt_no']??0)+1);}
 // حداکثر تلاش‌ها برای همهٔ دانش‌آموزان از تنظیم آزمون خوانده می‌شود؛ مجوز موردی در سقف دخالت ندارد.
 if($activeAttempt){$aid=(int)$activeAttempt['id'];$attemptNo=(int)$activeAttempt['attempt_no'];}

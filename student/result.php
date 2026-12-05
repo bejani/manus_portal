@@ -16,15 +16,14 @@ if ($viewerRole === 'student') {
 }
 $attempt = $s->fetch();
 if (!$attempt) exit('کارنامه پیدا نشد یا دسترسی ندارید.');
+$bestAttemptStmt = db()->prepare("SELECT a.id,a.attempt_no,a.score,a.percentage FROM attempts a WHERE a.exam_id=? AND a.student_id=? AND " . best_completed_attempt_condition('a') . " ORDER BY " . best_completed_attempt_order('a') . " LIMIT 1");
+$bestAttemptStmt->execute([(int) $attempt['exam_id'], (int) $attempt['student_id']]);
+$bestAttempt = $bestAttemptStmt->fetch() ?: null;
 if ($viewerRole === 'student') {
-    $bestAttemptStmt = db()->prepare("SELECT a.id,a.attempt_no,a.score,a.percentage FROM attempts a WHERE a.exam_id=? AND a.student_id=? AND " . best_completed_attempt_condition('a') . " ORDER BY a.score DESC,a.attempt_no DESC,a.id DESC LIMIT 1");
-    $bestAttemptStmt->execute([(int)$attempt['exam_id'], (int)current_user()['id']]);
-    $bestAttempt = $bestAttemptStmt->fetch() ?: $attempt;
     $attemptsStmt = db()->prepare('SELECT COUNT(*) FROM attempts WHERE exam_id=? AND student_id=?');
     $attemptsStmt->execute([(int)$attempt['exam_id'], (int)current_user()['id']]);
     $attemptCount = (int)$attemptsStmt->fetchColumn();
-    $maxAttempts = max(1, (int)($attempt['max_attempts'] ?? 2));
-    $attemptsRemaining = max(0, $maxAttempts - $attemptCount);
+    $attemptsRemaining = exam_attempts_remaining($attempt, $attemptCount);
     $attemptHistoryStmt = db()->prepare('SELECT id,attempt_no,status,score,percentage,submitted_at,revoked_at FROM attempts WHERE exam_id=? AND student_id=? ORDER BY attempt_no ASC,id ASC');
     $attemptHistoryStmt->execute([(int)$attempt['exam_id'], (int)current_user()['id']]);
     $attemptHistory = $attemptHistoryStmt->fetchAll();
@@ -39,13 +38,9 @@ if ($viewerRole === 'student') {
         : ($attemptStatusOptions[$attempt['status']] ?? ['وضعیت نامشخص', 'submitted']);
     $attemptComparison = null;
     if (!$attemptIsRevoked && in_array($attempt['status'], ['submitted', 'reviewed'], true)) {
-        $otherBestAttempt = null;
-        foreach ($attemptHistory as $candidate) {
-            if ((int)$candidate['id'] === $aid || !empty($candidate['revoked_at']) || !in_array($candidate['status'], ['submitted', 'reviewed'], true)) continue;
-            if ($otherBestAttempt === null || (float)($candidate['score'] ?? 0) > (float)($otherBestAttempt['score'] ?? 0) || ((float)($candidate['score'] ?? 0) === (float)($otherBestAttempt['score'] ?? 0) && ((int)$candidate['attempt_no'] > (int)$otherBestAttempt['attempt_no'] || ((int)$candidate['attempt_no'] === (int)$otherBestAttempt['attempt_no'] && (int)$candidate['id'] > (int)$otherBestAttempt['id'])))) $otherBestAttempt = $candidate;
-        }
+        $otherBestAttempt = best_completed_attempt($attemptHistory, $aid);
         if ($otherBestAttempt !== null) {
-            $comparisonDelta = (float)($attempt['percentage'] ?? 0) - (float)($otherBestAttempt['percentage'] ?? 0);
+            $comparisonDelta = (float) ($attempt['percentage'] ?? 0) - (float) ($otherBestAttempt['percentage'] ?? 0);
             if ($comparisonDelta > 0.009) {
                 $attemptComparison = ['state'=>'better', 'other'=>$otherBestAttempt, 'delta'=>abs($comparisonDelta), 'text'=>'این تلاش از تلاش دیگر شما بهتر است.'];
             } elseif ($comparisonDelta < -0.009) {
@@ -57,7 +52,6 @@ if ($viewerRole === 'student') {
     }
 } else {
     $attemptsRemaining = 0;
-    $bestAttempt = $attempt;
 }
 $s = db()->prepare('SELECT q.id question_id,q.question_text,q.chapter,q.score,q.question_type,a.answer_text,a.is_correct,a.awarded_score,a.teacher_comment,o.option_text selected_text FROM answers a JOIN questions q ON q.id=a.question_id LEFT JOIN question_options o ON o.id=a.selected_option_id WHERE a.attempt_id=?');
 $s->execute([$aid]);
@@ -82,7 +76,7 @@ $feedback = $percentage >= 90 ? 'عملکرد بسیار عالی است؛ هم�
 $title = 'کارنامه آزمون';
 require __DIR__ . '/../partials/header.php';
 ?>
-<div class="result-hero card"><div><span class="eyebrow">کارنامهٔ آزمون</span><h1><?= e($attempt['exam_title']) ?></h1><p class="muted"><?= e($attempt['subject_title']) ?> — تلاش شمارهٔ <?= e((string)($attempt['attempt_no'] ?? 1)) ?></p><p class="muted">مدت پاسخ‌گویی این تلاش: <strong><?= e(format_attempt_duration($attempt['started_at']??null,$attempt['submitted_at']??null)) ?></strong></p></div><div class="result-score-ring"><strong><?= $viewerRole==='student'&&$attempt['status']==='in_progress'?'—':format_score($percentage).'%' ?></strong><span><?= $viewerRole==='student'&&$attempt['status']==='in_progress'?'هنوز نهایی نشده':'درصد این تلاش' ?></span></div></div><?php if($viewerRole==='student' && (int)$bestAttempt['id']!==$aid):?><div class="alert info result-best-score-note"><strong>نمرهٔ ملاک نهایی:</strong> <?=format_score($bestAttempt['score'])?> از <?=format_score($attempt['total_score'])?> (تلاش شمارهٔ <?=e((string)$bestAttempt['attempt_no'])?>). جزئیات زیر مربوط به تلاش شمارهٔ <?=e((string)$attempt['attempt_no'])?> است.</div><?php endif;?>
+<div class="result-hero card"><div><span class="eyebrow">کارنامهٔ آزمون</span><h1><?= e($attempt['exam_title']) ?></h1><p class="muted"><?= e($attempt['subject_title']) ?> — تلاش شمارهٔ <?= e((string)($attempt['attempt_no'] ?? 1)) ?></p><p class="muted">مدت پاسخ‌گویی این تلاش: <strong><?= e(format_attempt_duration($attempt['started_at']??null,$attempt['submitted_at']??null)) ?></strong></p></div><div class="result-score-ring"><strong><?= $viewerRole==='student'&&$attempt['status']==='in_progress'?'—':format_score($percentage).'%' ?></strong><span><?= $viewerRole==='student'&&$attempt['status']==='in_progress'?'هنوز نهایی نشده':'درصد این تلاش' ?></span></div></div><?php if($bestAttempt !== null && (int)$bestAttempt['id'] !== $aid):?><div class="alert info result-best-score-note"><strong>نمرهٔ ملاک نهایی:</strong> <?=format_score($bestAttempt['score'])?> از <?=format_score($attempt['total_score'])?> (تلاش شمارهٔ <?=e((string)$bestAttempt['attempt_no'])?>). جزئیات زیر مربوط به تلاش شمارهٔ <?=e((string)$attempt['attempt_no'])?> است.</div><?php endif;?>
 <?php if($viewerRole==='student'): ?><section class="attempt-status-banner attempt-status-<?=e($attemptStatusInfo[1])?>"><div><span class="eyebrow">وضعیت همین تلاش</span><strong><?=e($attemptStatusInfo[0])?></strong></div><p>تلاش شمارهٔ <?=e((string)($attempt['attempt_no']??1))?> از آزمون «<?=e($attempt['exam_title'])?>»</p></section><?php if($attemptComparison): ?><section class="attempt-comparison-panel comparison-<?=e($attemptComparison['state'])?>"><span class="attempt-comparison-icon" aria-hidden="true"><?= $attemptComparison['state']==='better'?'↑':($attemptComparison['state']==='worse'?'↓':'=') ?></span><div><strong><?=e($attemptComparison['text'])?></strong><p>مقایسه با تلاش شمارهٔ <?=e((string)$attemptComparison['other']['attempt_no'])?>: <?=format_score($percentage)?>٪ در این تلاش در برابر <?=format_score($attemptComparison['other']['percentage']??0)?>٪؛ اختلاف <?=format_score($attemptComparison['delta'])?> درصد.</p></div></section><?php elseif(!$attemptIsRevoked&&in_array($attempt['status'],['submitted','reviewed'],true)): ?><div class="alert info attempt-first-result-note">فعلاً تلاش نهایی دیگری برای این آزمون ندارید؛ پس هنوز مقایسه‌ای انجام‌پذیر نیست.</div><?php elseif($attempt['status']==='in_progress'): ?><div class="alert info attempt-first-result-note">این تلاش هنوز ثبت نهایی نشده است؛ مقایسه پس از ثبت آزمون نمایش داده می‌شود.</div><?php endif; ?><section class="card attempt-history-card"><div class="section-heading"><div><span class="eyebrow">کارنامهٔ هر تلاش</span><h2>تلاش‌های همین آزمون</h2></div><span class="muted">برای دیدن جزئیات هر تلاش انتخاب کنید</span></div><div class="attempt-history-list"><?php foreach($attemptHistory as $historyAttempt): $historyRevoked=!empty($historyAttempt['revoked_at']);$historyState=$historyRevoked?['لغوشده','revoked']:($attemptStatusOptions[$historyAttempt['status']]??['نامشخص','submitted']);$historyCurrent=(int)$historyAttempt['id']===$aid;$historyHref=$historyAttempt['status']==='in_progress'?'student/exam.php?id='.(int)$attempt['exam_id']:'student/result.php?id='.(int)$historyAttempt['id']; ?><a class="attempt-history-item<?= $historyCurrent?' is-current':'' ?>" href="<?=e(url($historyHref))?>"<?= $historyCurrent?' aria-current="page"':'' ?>><span class="attempt-history-number">#<?=e((string)$historyAttempt['attempt_no'])?></span><span class="attempt-history-description"><strong>تلاش شمارهٔ <?=e((string)$historyAttempt['attempt_no'])?></strong><small class="attempt-status-chip attempt-chip-<?=e($historyState[1])?>"><?=e($historyState[0])?></small></span><strong class="attempt-history-score"><?php if(!$historyRevoked&&in_array($historyAttempt['status'],['submitted','reviewed'],true)): ?><?=format_score($historyAttempt['percentage']??0)?>٪<?php elseif($historyAttempt['status']==='in_progress'): ?>در حال انجام<?php else: ?>لغوشده<?php endif; ?></strong><?php if($historyCurrent): ?><span class="attempt-current-label">همین تلاش</span><?php else: ?><span class="result-arrow">بازکردن ←</span><?php endif; ?></a><?php endforeach; ?></div></section><?php endif; ?>
 <?php if($viewerRole==='student'&&($attempt['status']==='in_progress'||$attemptIsRevoked)): ?><div class="alert info attempt-nonfinal-note"><?php if($attemptIsRevoked): ?>این تلاش لغو شده و در نتیجه‌گیری یا مقایسه حساب نمی‌شود.<?php else: ?>هنوز این تلاش را ثبت نهایی نکرده‌اید؛ نمره و تحلیل پاسخ‌ها پس از ثبت ساخته می‌شود.<?php endif; ?><?php if(!$attemptIsRevoked&&$attempt['status']==='in_progress'): ?> <a class="btn btn-primary btn-sm" href="<?=e(url('student/exam.php?id='.$attempt['exam_id']))?>">ادامه همین تلاش</a><?php endif; ?></div><?php else: ?>
 <div class="grid grid-4 result-summary-grid"><div class="card stat"><span>نمرهٔ این تلاش (از <?= format_score($attempt['total_score']) ?>)</span><strong><?= format_score($attempt['score']) ?> / <?= format_score($attempt['total_score']) ?></strong></div><div class="card stat"><span>پاسخ صحیح</span><strong><?= number_format($correct) ?> از <?= number_format(count($answers)) ?></strong></div><div class="card stat"><span>پاسخ‌داده‌شده</span><strong><?= number_format($answered) ?> از <?= number_format(count($answers)) ?></strong></div><div class="card stat"><span>وضعیت تشریحی</span><strong><?= $pendingReview ? number_format($pendingReview).' مورد' : 'بررسی شد' ?></strong></div></div>

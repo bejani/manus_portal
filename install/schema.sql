@@ -76,7 +76,7 @@ CREATE TABLE exams (
   duration_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 30,
   total_score DECIMAL(6,2) NOT NULL DEFAULT 20,
   max_attempts TINYINT UNSIGNED NOT NULL DEFAULT 2,
-  score_policy ENUM('latest','best') NOT NULL DEFAULT 'best',
+  score_policy ENUM('best') NOT NULL DEFAULT 'best',
   starts_at DATETIME NULL,
   ends_at DATETIME NULL,
   status ENUM('draft','published','closed') NOT NULL DEFAULT 'draft',

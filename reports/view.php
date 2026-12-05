@@ -25,7 +25,7 @@ if (!$report) {
 $bestStmt = db()->prepare("SELECT a.id, a.attempt_no, a.score, a.percentage
     FROM attempts a
     WHERE a.exam_id = ? AND a.student_id = ? AND " . best_completed_attempt_condition('a') . "
-    ORDER BY a.score DESC, a.attempt_no DESC, a.id DESC
+    ORDER BY " . best_completed_attempt_order('a') . "
     LIMIT 1");
 $bestStmt->execute([(int) $report['exam_id'], (int) $report['student_id']]);
 $officialScore = $bestStmt->fetch() ?: null;

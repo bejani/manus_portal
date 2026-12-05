@@ -19,7 +19,7 @@ $stmt = db()->prepare("SELECT a.student_id,u.full_name,a.score
     FROM attempts a
     JOIN users u ON u.id=a.student_id
     WHERE a.exam_id=? AND " . best_completed_attempt_condition('a') . "
-    ORDER BY a.student_id ASC, a.score DESC, a.attempt_no DESC, a.id DESC");
+    ORDER BY a.student_id ASC, " . best_completed_attempt_order('a'));
 $stmt->execute([$examId]);
 $rows = [];
 foreach ($stmt->fetchAll() as $row) {

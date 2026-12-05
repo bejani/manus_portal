@@ -31,7 +31,7 @@ $statement = db()->prepare(
      JOIN users u ON u.id = a.student_id
      WHERE a.exam_id = ?
        AND " . best_completed_attempt_condition('a') . "$ownerFilter
-     ORDER BY a.score DESC"
+     ORDER BY " . best_completed_attempt_order('a') . ", u.full_name ASC, a.student_id ASC"
 );
 $statement->execute($params);
 $rows = $statement->fetchAll();
