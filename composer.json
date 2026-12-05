@@ -1,0 +1,11 @@
+{
+  "name": "manus-portal/exam-system",
+  "description": "Automated tests for the PHP exam system",
+  "type": "project",
+  "require-dev": {
+    "phpunit/phpunit": "^10.5 || ^11.0"
+  },
+  "scripts": {
+    "test": "phpunit --configuration phpunit.xml"
+  }
+}

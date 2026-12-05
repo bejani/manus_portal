@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+// Correlate technical events without recording URL query strings or request payloads.
+$GLOBALS['_app_request_started_at'] = microtime(true);
+$requestId = $_SERVER['HTTP_X_REQUEST_ID'] ?? '';
+if (!is_string($requestId) || !preg_match('/^[A-Za-z0-9._-]{8,80}$/', $requestId)) {
+    $requestId = bin2hex(random_bytes(16));
+}
+$GLOBALS['_app_request_id'] = $requestId;
+if (!headers_sent()) header('X-Request-ID: ' . $requestId);
+
 $config = require __DIR__ . '/../config/config.php';
 date_default_timezone_set($config['app']['timezone'] ?? 'Asia/Tehran');
 
@@ -96,9 +105,37 @@ function app_log(string $message, ?Throwable $exception = null): void
 {
     $dir = dirname(__DIR__) . '/storage/logs';
     if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) return;
-    $detail = $exception ? ' | ' . $exception::class . ': ' . $exception->getMessage() . ' @ ' . $exception->getFile() . ':' . $exception->getLine() : '';
-    error_log('[' . date('c') . '] ' . $message . $detail . ' | ip=' . ($_SERVER['REMOTE_ADDR'] ?? '-') . PHP_EOL, 3, $dir . '/app.log');
+    // Exception messages may contain SQL or user input; log type/location only.
+    $detail = $exception ? ' | exception=' . $exception::class . ' @ ' . basename($exception->getFile()) . ':' . $exception->getLine() : '';
+    $safeMessage = preg_replace('/[^A-Za-z0-9 _.,:-]/', '?', $message) ?? 'application event';
+    $requestId = (string) ($GLOBALS['_app_request_id'] ?? '-');
+    error_log('[' . date('c') . '] ' . substr($safeMessage, 0, 160) . $detail . ' | request_id=' . $requestId . PHP_EOL, 3, $dir . '/app.log');
 }
+
+function app_monitor_request(): void
+{
+    static $registered = false;
+    if ($registered) return;
+    $registered = true;
+    set_exception_handler(static function (Throwable $exception): void {
+        app_log('Uncaught application exception', $exception);
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: text/plain; charset=UTF-8');
+        }
+        echo 'خطای داخلی سامانه رخ داد. شناسهٔ پیگیری: ' . e((string) ($GLOBALS['_app_request_id'] ?? '-'));
+    });
+    register_shutdown_function(static function (): void {
+        $elapsedMs = (int) round((microtime(true) - (float) ($GLOBALS['_app_request_started_at'] ?? microtime(true))) * 1000);
+        $last = error_get_last();
+        if ($last && in_array($last['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
+            app_log('Fatal PHP error type=' . (int) $last['type'] . ' at ' . basename((string) $last['file']) . ':' . (int) $last['line']);
+        }
+        $threshold = max(1, (int) (getenv('APP_SLOW_REQUEST_MS') ?: 1500));
+        if ($elapsedMs >= $threshold) app_log('Slow request ' . $elapsedMs . 'ms');
+    });
+}
+app_monitor_request();
 function notify_user(int $userId, string $title, ?string $message = null, ?string $link = null, string $type = 'info'): void
 {
     if ($userId <= 0 || trim($title) === '') return;
