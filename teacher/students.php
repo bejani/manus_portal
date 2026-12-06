@@ -41,6 +41,13 @@ if ($selectedClassId > 0 && !$canManageClass($selectedClassId)) {
     flash('error', 'این کلاس به شما منتسب نیست؛ یکی از کلاس‌های مجاز انتخاب شد.');
     $selectedClassId = $classes ? (int) $classes[0]['id'] : 0;
 }
+$selectedClassTitle = '';
+foreach ($classes as $class) {
+    if ((int) $class['id'] === $selectedClassId) {
+        $selectedClassTitle = (string) $class['title'];
+        break;
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -171,40 +178,58 @@ require __DIR__ . '/../partials/header.php';
             </form>
         </section>
         <section class="card student-management-card">
-            <span class="eyebrow">حساب موجود</span><h2>جستجو و افزودن به کلاس</h2>
-            <p class="muted">نام یا شمارهٔ موبایل را وارد کنید. نتیجه‌ها همین‌جا نمایش داده می‌شوند؛ برای هر دانش‌آموز دکمهٔ افزودن جداگانه وجود دارد.</p>
-            <form method="get" class="search-form student-existing-search" role="search">
-                <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
-                <label class="visually-hidden" for="existing-student-query">نام یا شمارهٔ موبایل دانش‌آموز</label>
-                <input id="existing-student-query" type="search" name="q" value="<?=e($search)?>" placeholder="مثلاً نام خانوادگی یا شمارهٔ موبایل" autocomplete="off" required>
-                <button class="btn btn-primary">جستجو</button>
-            </form>
-            <?php if ($search === ''): ?>
-                <div class="student-search-empty student-search-prompt"><strong>برای شروع، دانش‌آموز را جستجو کنید</strong><span>می‌توانید بخشی از نام یا شمارهٔ موبایل را وارد کنید.</span></div>
-            <?php elseif ($availableStudents): ?>
-                <div class="student-search-results" aria-live="polite">
-                    <div class="student-search-results-heading"><div><span class="eyebrow">نتیجه‌های جستجو</span><h3><?=number_format(count($availableStudents))?> دانش‌آموز پیدا شد</h3></div><small class="muted">حداکثر ۲۰۰ نتیجهٔ نخست</small></div>
-                    <div class="student-search-results-list">
-                        <?php foreach ($availableStudents as $student): ?>
-                            <article class="student-search-result">
-                                <div class="student-search-result-person"><strong><?=e($student['full_name'])?></strong><small dir="ltr"><?=e($student['mobile'])?></small></div>
-                                <form method="post" class="student-search-result-action">
-                                    <?=csrf_field()?>
-                                    <input type="hidden" name="action" value="enroll_existing">
-                                    <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
-                                    <input type="hidden" name="student_id" value="<?=$student['id']?>">
-                                    <input type="hidden" name="q" value="<?=e($search)?>">
-                                    <button class="btn btn-success btn-sm">افزودن به همین کلاس</button>
-                                </form>
-                            </article>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            <?php else: ?>
-                <div class="student-search-empty" role="status"><strong>دانش‌آموزی پیدا نشد</strong><span>ممکن است نام یا شماره اشتباه باشد، یا همهٔ نتیجه‌ها از قبل عضو این کلاس باشند. عبارت دیگری جستجو کنید.</span></div>
-            <?php endif; ?>
+            <span class="eyebrow">حساب موجود</span><h2>افزودن دانش‌آموز ثبت‌شده</h2>
+            <p class="muted">دانش‌آموز را در پنجرهٔ جستجو پیدا و انتخاب کنید، سپس او را به کلاس انتخاب‌شده بیفزایید.</p>
+            <button type="button" class="btn btn-primary student-open-picker" data-open-student-picker>
+                <span aria-hidden="true">⌕</span> جستجو و انتخاب دانش‌آموز
+            </button>
         </section>
     </div>
+    <dialog class="student-picker-dialog" id="student-picker-dialog" aria-labelledby="student-picker-title">
+        <div class="student-picker-dialog-card">
+            <div class="student-picker-dialog-heading">
+                <div><span class="eyebrow">افزودن به <?=e($selectedClassTitle !== '' ? $selectedClassTitle : 'کلاس انتخاب‌شده')?></span><h2 id="student-picker-title">جستجو و انتخاب دانش‌آموز</h2></div>
+                <button type="button" class="student-picker-close" data-close-student-picker aria-label="بستن پنجره">×</button>
+            </div>
+            <p class="muted">نام یا بخشی از شمارهٔ موبایل را وارد کنید. سپس فقط یک دانش‌آموز را انتخاب و به کلاس اضافه کنید.</p>
+            <form method="get" class="student-picker-search" role="search">
+                <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
+                <label class="visually-hidden" for="student-picker-query">نام یا شمارهٔ موبایل دانش‌آموز</label>
+                <input id="student-picker-query" type="search" name="q" value="<?=e($search)?>" placeholder="نام یا شمارهٔ موبایل" autocomplete="off" required autofocus>
+                <button class="btn btn-primary">جستجو</button>
+            </form>
+            <?php if ($search !== ''): ?>
+                <?php if ($availableStudents): ?>
+                    <div class="student-picker-result-meta" aria-live="polite">
+                        <strong><?=number_format(count($availableStudents))?> نتیجه</strong>
+                        <span>حداکثر ۲۰۰ نتیجهٔ نخست نمایش داده می‌شود.</span>
+                    </div>
+                    <form method="post" class="student-picker-selection-form">
+                        <?=csrf_field()?>
+                        <input type="hidden" name="action" value="enroll_existing">
+                        <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
+                        <input type="hidden" name="q" value="<?=e($search)?>">
+                        <fieldset class="student-picker-results-list">
+                            <legend class="visually-hidden">یک دانش‌آموز را انتخاب کنید</legend>
+                            <?php foreach ($availableStudents as $student): ?>
+                                <label class="student-picker-option">
+                                    <input type="radio" name="student_id" value="<?=$student['id']?>" required>
+                                    <span class="student-picker-option-copy"><strong><?=e($student['full_name'])?></strong><small dir="ltr"><?=e($student['mobile'])?></small></span>
+                                    <span class="student-picker-option-mark" aria-hidden="true">✓</span>
+                                </label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <div class="student-picker-dialog-actions">
+                            <button type="button" class="btn btn-light" data-close-student-picker>انصراف</button>
+                            <button type="submit" class="btn btn-success">افزودن دانش‌آموز انتخاب‌شده به کلاس</button>
+                        </div>
+                    </form>
+                <?php else: ?>
+                    <div class="student-search-empty" role="status"><strong>دانش‌آموزی پیدا نشد</strong><span>ممکن است نام یا شماره اشتباه باشد، یا نتیجه‌ها از قبل عضو این کلاس باشند. عبارت دیگری جستجو کنید.</span></div>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </dialog>
     <section class="card student-members-card">
         <div class="section-heading"><div><span class="eyebrow">فهرست کلاس</span><h2>اعضای کلاس <span class="badge"><?=number_format(count($members))?></span></h2></div></div>
         <?php if ($members): ?><div class="table-wrap"><table class="table"><thead><tr><?php if (count($members) > 10): ?><th>ردیف</th><?php endif; ?><th>نام دانش‌آموز</th><th>موبایل</th></tr></thead><tbody>
@@ -212,4 +237,24 @@ require __DIR__ . '/../partials/header.php';
         </tbody></table></div><?php else: ?><div class="empty-card"><h3>هنوز دانش‌آموزی به این کلاس افزوده نشده است</h3><p class="muted">از یکی از فرم‌های بالا استفاده کنید.</p></div><?php endif; ?>
     </section>
 <?php endif; ?>
+<script>
+(function () {
+    var dialog = document.getElementById('student-picker-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    var openButton = document.querySelector('[data-open-student-picker]');
+    function openPicker() {
+        if (!dialog.open) dialog.showModal();
+        var query = document.getElementById('student-picker-query');
+        if (query) query.focus();
+    }
+    if (openButton) openButton.addEventListener('click', openPicker);
+    Array.prototype.forEach.call(dialog.querySelectorAll('[data-close-student-picker]'), function (button) {
+        button.addEventListener('click', function () { dialog.close(); });
+    });
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) dialog.close();
+    });
+    if (<?= $search !== '' ? 'true' : 'false' ?>) openPicker();
+})();
+</script>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
