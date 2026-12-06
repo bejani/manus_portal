@@ -101,7 +101,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('error', 'این دانش‌آموز از قبل عضو همین کلاس است.');
             }
         }
-        redirect('teacher/students.php?class_id=' . $classId);
+        $returnSearch = trim((string) ($_POST['q'] ?? ''));
+        redirect('teacher/students.php?class_id=' . $classId . ($returnSearch !== '' ? '&q=' . urlencode($returnSearch) : ''));
     }
 
     flash('error', 'عملیات درخواستی معتبر نیست.');
@@ -112,24 +113,24 @@ $search = trim((string) ($_GET['q'] ?? ''));
 $availableStudents = [];
 $members = [];
 if ($selectedClassId > 0) {
-    $availableSql = "SELECT u.id, u.full_name, u.mobile
-                     FROM users u
-                     WHERE u.role = 'student' AND u.is_active = 1
-                       AND NOT EXISTS (
-                           SELECT 1 FROM class_students cs
-                           WHERE cs.class_id = ? AND cs.student_id = u.id
-                       )";
-    $availableParams = [$selectedClassId];
     if ($search !== '') {
+        $availableSql = "SELECT u.id, u.full_name, u.mobile
+                         FROM users u
+                         WHERE u.role = 'student' AND u.is_active = 1
+                           AND NOT EXISTS (
+                               SELECT 1 FROM class_students cs
+                               WHERE cs.class_id = ? AND cs.student_id = u.id
+                           )";
+        $availableParams = [$selectedClassId];
         $availableSql .= ' AND (u.full_name LIKE ? OR u.mobile LIKE ?)';
         $like = '%' . $search . '%';
         $availableParams[] = $like;
         $availableParams[] = $like;
+        $availableSql .= ' ORDER BY u.full_name LIMIT 200';
+        $availableStmt = $pdo->prepare($availableSql);
+        $availableStmt->execute($availableParams);
+        $availableStudents = $availableStmt->fetchAll();
     }
-    $availableSql .= ' ORDER BY u.full_name LIMIT 200';
-    $availableStmt = $pdo->prepare($availableSql);
-    $availableStmt->execute($availableParams);
-    $availableStudents = $availableStmt->fetchAll();
 
     $membersStmt = $pdo->prepare(
         "SELECT u.id, u.full_name, u.mobile
@@ -170,21 +171,38 @@ require __DIR__ . '/../partials/header.php';
             </form>
         </section>
         <section class="card student-management-card">
-            <span class="eyebrow">حساب موجود</span><h2>افزودن دانش‌آموز ثبت‌شده</h2>
-            <form method="get" class="search-form student-existing-search">
+            <span class="eyebrow">حساب موجود</span><h2>جستجو و افزودن به کلاس</h2>
+            <p class="muted">نام یا شمارهٔ موبایل را وارد کنید. نتیجه‌ها همین‌جا نمایش داده می‌شوند؛ برای هر دانش‌آموز دکمهٔ افزودن جداگانه وجود دارد.</p>
+            <form method="get" class="search-form student-existing-search" role="search">
                 <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
-                <input name="q" value="<?=e($search)?>" placeholder="جست‌وجو با نام یا موبایل">
-                <button class="btn btn-light">جست‌وجو</button>
+                <label class="visually-hidden" for="existing-student-query">نام یا شمارهٔ موبایل دانش‌آموز</label>
+                <input id="existing-student-query" type="search" name="q" value="<?=e($search)?>" placeholder="مثلاً نام خانوادگی یا شمارهٔ موبایل" autocomplete="off" required>
+                <button class="btn btn-primary">جستجو</button>
             </form>
-            <?php if ($availableStudents): ?>
-                <form method="post" class="grid student-enroll-form">
-                    <?=csrf_field()?>
-                    <input type="hidden" name="action" value="enroll_existing"><input type="hidden" name="class_id" value="<?=$selectedClassId?>">
-                    <label>دانش‌آموز<select name="student_id" required><option value="">انتخاب کنید</option><?php foreach ($availableStudents as $student): ?><option value="<?=$student['id']?>"><?=e($student['full_name'])?> — <?=e($student['mobile'])?></option><?php endforeach; ?></select></label>
-                    <small class="muted">حداکثر ۲۰۰ نتیجهٔ نخست نمایش داده می‌شود؛ برای یافتن سریع، نام یا موبایل را جست‌وجو کنید.</small>
-                    <button class="btn btn-success">افزودن به کلاس</button>
-                </form>
-            <?php else: ?><p class="muted">دانش‌آموزی مطابق جست‌وجو پیدا نشد که هنوز عضو این کلاس باشد.</p><?php endif; ?>
+            <?php if ($search === ''): ?>
+                <div class="student-search-empty student-search-prompt"><strong>برای شروع، دانش‌آموز را جستجو کنید</strong><span>می‌توانید بخشی از نام یا شمارهٔ موبایل را وارد کنید.</span></div>
+            <?php elseif ($availableStudents): ?>
+                <div class="student-search-results" aria-live="polite">
+                    <div class="student-search-results-heading"><div><span class="eyebrow">نتیجه‌های جستجو</span><h3><?=number_format(count($availableStudents))?> دانش‌آموز پیدا شد</h3></div><small class="muted">حداکثر ۲۰۰ نتیجهٔ نخست</small></div>
+                    <div class="student-search-results-list">
+                        <?php foreach ($availableStudents as $student): ?>
+                            <article class="student-search-result">
+                                <div class="student-search-result-person"><strong><?=e($student['full_name'])?></strong><small dir="ltr"><?=e($student['mobile'])?></small></div>
+                                <form method="post" class="student-search-result-action">
+                                    <?=csrf_field()?>
+                                    <input type="hidden" name="action" value="enroll_existing">
+                                    <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
+                                    <input type="hidden" name="student_id" value="<?=$student['id']?>">
+                                    <input type="hidden" name="q" value="<?=e($search)?>">
+                                    <button class="btn btn-success btn-sm">افزودن به همین کلاس</button>
+                                </form>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php else: ?>
+                <div class="student-search-empty" role="status"><strong>دانش‌آموزی پیدا نشد</strong><span>ممکن است نام یا شماره اشتباه باشد، یا همهٔ نتیجه‌ها از قبل عضو این کلاس باشند. عبارت دیگری جستجو کنید.</span></div>
+            <?php endif; ?>
         </section>
     </div>
     <section class="card student-members-card">
