@@ -810,3 +810,30 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 .attempt-history-score{white-space:nowrap;color:#312e81}
 .attempt-current-label{padding:3px 9px;border-radius:999px;background:#c7d2fe;color:#3730a3;font-size:.74rem;font-weight:900;white-space:nowrap}
 @media(max-width:700px){.attempt-status-banner{align-items:flex-start;flex-direction:column}.attempt-history-item{grid-template-columns:auto minmax(0,1fr);align-items:start}.attempt-history-score,.attempt-current-label,.attempt-history-item>.result-arrow{grid-column:2;justify-self:start}.attempt-comparison-panel{align-items:flex-start;padding:14px}.student-result-card{align-items:flex-start}.student-result-card>b{white-space:nowrap}}
+
+
+/* Responsive Chart.js panels on the administrator dashboard. */
+.admin-analytics-dashboard{margin-top:2px}
+.admin-chart-section-heading{align-items:center;margin-bottom:14px}
+.admin-chart-section-heading h2{color:#2d1764}
+.admin-chart-section-heading p{margin:5px 0 0;font-size:.82rem}
+.admin-chart-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}
+.admin-chart-card{min-width:0;margin:0;padding:19px 20px;border-color:#e7e2f2;box-shadow:0 9px 23px rgba(46,35,87,.055)}
+.admin-chart-card-subjects{grid-column:1/-1}
+.admin-chart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:48px;margin-bottom:10px}
+.admin-chart-heading h3{margin:0;color:#26324b;font-size:.98rem;font-weight:900}
+.admin-chart-heading p{margin:4px 0 0;color:#7b8497;font-size:.73rem;line-height:1.65}
+.admin-chart-chip{flex:0 0 auto;padding:4px 9px;border:1px solid #e4def7;border-radius:999px;background:#f5f2ff;color:#5b21b6;font-size:.68rem;font-weight:800;white-space:nowrap}
+.admin-chart-canvas{position:relative;width:100%;min-width:0}
+.admin-chart-canvas-trend{height:275px}
+.admin-chart-canvas-donut{height:220px;max-width:290px;margin:0 auto}
+.admin-chart-canvas-subjects{height:320px}
+.admin-chart-empty{display:grid;min-height:190px;place-items:center;padding:20px;border:1px dashed #d8d5e5;border-radius:14px;background:linear-gradient(135deg,#fbfaff,#f8fafc);color:#778197;text-align:center;font-size:.84rem}
+.admin-chart-legend{display:grid;gap:8px;max-width:340px;margin:6px auto 0;padding:0;list-style:none}
+.admin-chart-legend li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 2px;border-bottom:1px solid #f0eff5;color:#59647a;font-size:.76rem}
+.admin-chart-legend li:last-child{border-bottom:0}
+.admin-chart-legend-label{display:inline-flex;align-items:center;gap:8px}
+.admin-chart-legend-label i{width:9px;height:9px;border-radius:3px;background:var(--legend-color);display:inline-block}
+.admin-chart-legend strong{color:#27334d;font-size:.8rem;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.admin-chart-grid{grid-template-columns:1fr}.admin-chart-card-subjects{grid-column:auto}.admin-chart-canvas-trend{height:245px}.admin-chart-canvas-subjects{height:300px}}
+@media(max-width:620px){.admin-chart-section-heading{align-items:stretch}.admin-chart-section-heading .btn{width:100%;text-align:center}.admin-chart-card{padding:16px}.admin-chart-heading h3{font-size:.9rem}.admin-chart-heading p{font-size:.69rem}.admin-chart-canvas-trend{height:220px}.admin-chart-canvas-donut{height:205px}.admin-chart-canvas-subjects{height:280px}}
