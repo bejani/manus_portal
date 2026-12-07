@@ -71,6 +71,42 @@ if ($dateTo !== null) { $attemptJoin[] = "$resultDateExpression < DATE_ADD(?, IN
 $examStmt = db()->prepare("SELECT e.id,e.title,c.title class_title,s.title subject_title,COUNT(a.id) result_rows,COALESCE(AVG(a.percentage),0) average_percentage,COALESCE(MAX(a.percentage),0) best_percentage FROM exams e LEFT JOIN classes c ON c.id=e.class_id LEFT JOIN subjects s ON s.id=e.subject_id LEFT JOIN attempts a ON a.exam_id=e.id AND " . implode(' AND ', $attemptJoin) . " WHERE " . implode(' AND ', $examWhere) . " GROUP BY e.id,e.title,c.title,s.title ORDER BY $examOrderBy LIMIT 30");
 $examStmt->execute(array_merge($attemptJoinParams, $examParams));
 $examRows = $examStmt->fetchAll();
+$chartTrendRows = array_slice($trendRows, -12);
+$scoreBandStmt = db()->prepare("SELECT COALESCE(SUM(CASE WHEN a.percentage >= 90 THEN 1 ELSE 0 END),0) band_90,COALESCE(SUM(CASE WHEN a.percentage >= 70 AND a.percentage < 90 THEN 1 ELSE 0 END),0) band_70,COALESCE(SUM(CASE WHEN a.percentage >= 50 AND a.percentage < 70 THEN 1 ELSE 0 END),0) band_50,COALESCE(SUM(CASE WHEN a.percentage < 50 THEN 1 ELSE 0 END),0) band_low FROM attempts a JOIN exams e ON e.id=a.exam_id WHERE $whereSql AND a.percentage IS NOT NULL");
+$scoreBandStmt->execute($params);
+$scoreBandRow = $scoreBandStmt->fetch() ?: [];
+$scoreBandLegend = [
+    ['label' => '۹۰ تا ۱۰۰٪', 'color' => '#6557d9', 'count' => (int) ($scoreBandRow['band_90'] ?? 0)],
+    ['label' => '۷۰ تا ۸۹٪', 'color' => '#27b69e', 'count' => (int) ($scoreBandRow['band_70'] ?? 0)],
+    ['label' => '۵۰ تا ۶۹٪', 'color' => '#4f8fe8', 'count' => (int) ($scoreBandRow['band_50'] ?? 0)],
+    ['label' => 'کمتر از ۵۰٪', 'color' => '#f1a24d', 'count' => (int) ($scoreBandRow['band_low'] ?? 0)],
+];
+$chartClassRows = array_slice($classRows, 0, 8);
+$chartExamRows = array_slice(array_values(array_filter($examRows, static fn(array $row): bool => (int) ($row['result_rows'] ?? 0) > 0)), 0, 8);
+$analyticsChartData = [
+    'trend' => [
+        'labels' => array_map(static fn(array $row): string => (string) $row['month_key'], $chartTrendRows),
+        'averages' => array_map(static fn(array $row): float => (float) $row['average_percentage'], $chartTrendRows),
+        'counts' => array_map(static fn(array $row): int => (int) $row['result_rows'], $chartTrendRows),
+    ],
+    'scoreBands' => [
+        'labels' => array_column($scoreBandLegend, 'label'),
+        'counts' => array_column($scoreBandLegend, 'count'),
+    ],
+    'classes' => [
+        'labels' => array_map(static fn(array $row): string => (string) $row['title'], $chartClassRows),
+        'averages' => array_map(static fn(array $row): float => (float) $row['average_percentage'], $chartClassRows),
+        'counts' => array_map(static fn(array $row): int => (int) $row['result_rows'], $chartClassRows),
+        'students' => array_map(static fn(array $row): int => (int) $row['students'], $chartClassRows),
+    ],
+    'exams' => [
+        'labels' => array_map(static fn(array $row): string => (string) $row['title'], $chartExamRows),
+        'averages' => array_map(static fn(array $row): float => (float) $row['average_percentage'], $chartExamRows),
+        'counts' => array_map(static fn(array $row): int => (int) $row['result_rows'], $chartExamRows),
+    ],
+];
+$analyticsChartDataJson = json_encode($analyticsChartData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+$scoreBandTotal = array_sum(array_column($scoreBandLegend, 'count'));
 $exportQuery = http_build_query(['class_id'=>$classId,'subject_id'=>$subjectId,'exam_id'=>$examId,'exam_sort'=>$examSort,'date_from'=>$dateFrom ?? '', 'date_to'=>$dateTo ?? '']);
 $title = 'گزارش جامع مدیریتی';
 require __DIR__ . '/../partials/header.php';
@@ -89,6 +125,18 @@ require __DIR__ . '/../partials/header.php';
 <p class="muted">بازهٔ تاریخ بر اساس ثبت بهترین کارنامهٔ نهایی انتخاب‌شده اعمال می‌شود؛ اگر تاریخ ارسال موجود نباشد، تاریخ شروع تلاش به‌کار می‌رود. خالی‌گذاشتن تاریخ یعنی همهٔ سوابق.</p>
 <?php if ($dateFilterNotice !== ''): ?><div class="alert warning" role="alert"><?= e($dateFilterNotice) ?></div><?php endif; ?>
 <div class="grid grid-4 analytics-summary"><div class="card stat"><span>نتایج نهایی</span><strong><?= number_format((int)$summary['result_rows']) ?></strong></div><div class="card stat"><span>دانش‌آموزان</span><strong><?= number_format((int)$summary['students']) ?></strong></div><div class="card stat"><span>میانگین درصد</span><strong><?= format_score($summary['average_percentage']) ?>%</strong></div><div class="card stat"><span>بیشترین درصد</span><strong><?= format_score($summary['best_percentage']) ?>%</strong></div></div>
+<section class="analytics-chart-section" aria-labelledby="analytics-charts-title">
+    <div class="section-heading analytics-chart-section-heading"><div><span class="eyebrow">نمایش تصویری گزارش</span><h2 id="analytics-charts-title">نمودارهای عملکرد</h2><p class="muted">همهٔ نمودارها با فیلترهای همین گزارش به‌روزرسانی می‌شوند.</p></div></div>
+    <div class="analytics-chart-grid">
+        <article class="card analytics-chart-card" aria-labelledby="analytics-trend-title"><div class="analytics-chart-heading"><div><h3 id="analytics-trend-title">روند ماهانهٔ میانگین درصد</h3><p>۱۲ ماه آخرِ منطبق با فیلترها؛ راهنما تعداد نتایج هر ماه را هم نشان می‌دهد.</p></div><span class="analytics-chart-chip">از ۱۰۰٪</span></div><?php if ($chartTrendRows): ?><div class="analytics-chart-canvas analytics-chart-trend"><canvas id="analytics-month-trend" role="img" aria-label="روند ماهانهٔ میانگین درصد نتایج نهایی"></canvas></div><?php else: ?><div class="analytics-chart-empty">برای این فیلتر، نتیجهٔ نهایی‌ای در بازهٔ زمانی وجود ندارد.</div><?php endif; ?></article>
+        <article class="card analytics-chart-card" aria-labelledby="analytics-score-bands-title"><div class="analytics-chart-heading"><div><h3 id="analytics-score-bands-title">توزیع درصد نمره‌ها</h3><p>فقط نتایج دارای درصد ثبت‌شده در محاسبه آمده‌اند.</p></div></div><?php if ($scoreBandTotal > 0): ?><div class="analytics-chart-canvas analytics-chart-donut"><canvas id="analytics-score-bands" role="img" aria-label="توزیع نتیجه‌های نهایی در چهار بازهٔ درصدی"></canvas></div><?php else: ?><div class="analytics-chart-empty">در این فیلتر نتیجهٔ نهاییِ دارای درصد برای نمایش وجود ندارد.</div><?php endif; ?><ul class="analytics-chart-legend"><?php foreach ($scoreBandLegend as $item): ?><li><span class="analytics-chart-legend-label"><i style="--legend-color:<?= e($item['color']) ?>"></i><?= e($item['label']) ?></span><strong><?= number_format($item['count']) ?></strong></li><?php endforeach; ?></ul></article>
+        <article class="card analytics-chart-card" aria-labelledby="analytics-class-chart-title"><div class="analytics-chart-heading"><div><h3 id="analytics-class-chart-title">مقایسهٔ میانگین کلاس‌ها</h3><p>هشت کلاس نخست بر اساس میانگین درصد؛ جزئیات در راهنما.</p></div></div><?php if ($chartClassRows): ?><div class="analytics-chart-canvas analytics-chart-bars"><canvas id="analytics-class-comparison" role="img" aria-label="مقایسهٔ میانگین درصد نهایی کلاس‌ها"></canvas></div><?php else: ?><div class="analytics-chart-empty">کلاسی با نتیجهٔ نهایی در این فیلتر پیدا نشد.</div><?php endif; ?></article>
+        <article class="card analytics-chart-card" aria-labelledby="analytics-exam-chart-title"><div class="analytics-chart-heading"><div><h3 id="analytics-exam-chart-title">مقایسهٔ میانگین آزمون‌ها</h3><p>تا هشت آزمون دارای نتیجه، بر پایهٔ ترتیب انتخاب‌شده در فیلترها.</p></div></div><?php if ($chartExamRows): ?><div class="analytics-chart-canvas analytics-chart-bars"><canvas id="analytics-exam-comparison" role="img" aria-label="مقایسهٔ میانگین درصد نهایی آزمون‌ها"></canvas></div><?php else: ?><div class="analytics-chart-empty">آزمونی با نتیجهٔ نهایی در این فیلتر وجود ندارد.</div><?php endif; ?></article>
+    </div>
+</section>
+<script type="application/json" id="analytics-chart-data"><?= $analyticsChartDataJson ?></script>
+<script src="<?= e(url('assets/vendor/chartjs/chart.umd.js').'?v=4.4.7') ?>"></script>
+<script src="<?= e(url('assets/admin-analytics-charts.js').'?v='.(string)filemtime(__DIR__.'/../assets/admin-analytics-charts.js')) ?>" defer></script>
 <section class="card"><div class="section-heading"><div><span class="eyebrow">روند زمانی</span><h2>روند ماهانهٔ نتایج نهایی</h2><p class="muted">میانگین فقط از کارنامه‌های نهایی منتخب همان ماه محاسبه شده است.</p></div></div><div class="table-wrap"><table class="table"><thead><tr><th>ماه</th><th>تعداد نتایج نهایی</th><th>میانگین درصد</th></tr></thead><tbody><?php if (!$trendRows): ?><tr><td colspan="3" class="muted text-center">داده‌ای برای این فیلتر وجود ندارد.</td></tr><?php else: foreach ($trendRows as $row): ?><tr><td><?= e($row['month_key']) ?></td><td><?= number_format((int)$row['result_rows']) ?></td><td><?= format_score($row['average_percentage']) ?>%</td></tr><?php endforeach; endif; ?></tbody></table></div></section>
 <section class="card"><div class="section-heading"><div><span class="eyebrow">مقایسهٔ کلاس‌ها</span><h2>عملکرد کلاس‌ها</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>کلاس</th><th>دانش‌آموز</th><th>نتایج نهایی</th><th>میانگین درصد</th><th>بهترین درصد</th><th>وضعیت</th></tr></thead><tbody><?php if (!$classRows): ?><tr><td colspan="6" class="muted text-center">داده‌ای برای این فیلتر وجود ندارد.</td></tr><?php else: foreach ($classRows as $row): $rate = (float)$row['average_percentage']; ?><tr><td><strong><?= e($row['title']) ?></strong></td><td><?= number_format((int)$row['students']) ?></td><td><?= number_format((int)$row['result_rows']) ?></td><td><?= format_score($rate) ?>%</td><td><?= format_score($row['best_percentage']) ?>%</td><td><?= e($rate >= 80 ? 'قوی' : ($rate >= 50 ? 'نیازمند مرور' : 'نیازمند برنامهٔ تقویتی')) ?></td></tr><?php endforeach; endif; ?></tbody></table></div></section>
 <section class="card"><div class="section-heading"><div><span class="eyebrow">مقایسهٔ آزمون‌ها</span><h2>عملکرد آزمون‌ها</h2><p class="muted">بر اساس فیلترهای بالا؛ نمایش حداکثر ۳۰ آزمون</p></div></div><div class="table-wrap"><table class="table"><thead><tr><th>آزمون</th><th>درس</th><th>کلاس</th><th>نتایج نهایی</th><th>میانگین درصد</th><th>بهترین درصد</th><th>گزارش تفصیلی</th></tr></thead><tbody><?php if (!$examRows): ?><tr><td colspan="7" class="muted text-center">آزمونی برای نمایش وجود ندارد.</td></tr><?php else: foreach ($examRows as $row): ?><tr><td><?= e($row['title']) ?></td><td><?= e($row['subject_title'] ?? '—') ?></td><td><?= e($row['class_title'] ?? '—') ?></td><td><?= number_format((int)$row['result_rows']) ?></td><td><?= format_score($row['average_percentage']) ?>%</td><td><?= format_score($row['best_percentage']) ?>%</td><td><a class="btn btn-sm btn-primary" href="<?= e(url('teacher/exam_report.php?exam_id=' . $row['id'])) ?>">مشاهده</a></td></tr><?php endforeach; endif; ?></tbody></table></div></section>
