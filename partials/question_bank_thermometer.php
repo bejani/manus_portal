@@ -21,7 +21,7 @@ foreach ($bankThermometerGroups as $group) {
     }
 }
 ?>
-<details class="bank-thermometer" aria-labelledby="bank-thermometer-title">
+<details class="bank-thermometer" aria-labelledby="bank-thermometer-title" <?=!empty($bankThermometerOpen)?'open':''?>>
     <summary class="bank-thermometer-toggle" aria-controls="bank-thermometer-details">
         <span class="bank-thermometer-toggle-copy">
             <span class="eyebrow">نمای کلی موجودی</span>
