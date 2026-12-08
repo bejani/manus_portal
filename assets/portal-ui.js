@@ -282,16 +282,24 @@
                 }
                 reportLinks.forEach(function (link) {
                     link.addEventListener('click', function (event) {
+                        var panelId = link.getAttribute('href').slice(1);
+                        if (!showReportPanel(panelId, true)) return;
                         event.preventDefault();
-                        showReportPanel(link.getAttribute('href').slice(1), true);
                     });
                 });
-                var initialReportPanel = window.location.hash.slice(1);
+                var reportSectionParam = new URLSearchParams(window.location.search).get('report_section');
+                var initialReportPanel = window.location.hash.slice(1) || reportSectionParam || '';
                 if (!showReportPanel(initialReportPanel, false) && reportLinks.length) {
                     showReportPanel(reportLinks[0].getAttribute('href').slice(1), false);
                 }
-                window.addEventListener('popstate', function () { showReportPanel(window.location.hash.slice(1), false); });
-                window.addEventListener('hashchange', function () { showReportPanel(window.location.hash.slice(1), false); });
+                function restoreReportPanel() {
+                    var requestedPanel = window.location.hash.slice(1) || reportSectionParam || '';
+                    if (!showReportPanel(requestedPanel, false) && reportLinks.length) {
+                        showReportPanel(reportLinks[0].getAttribute('href').slice(1), false);
+                    }
+                }
+                window.addEventListener('popstate', restoreReportPanel);
+                window.addEventListener('hashchange', restoreReportPanel);
             }
 
             if (config.kind === 'student') {
