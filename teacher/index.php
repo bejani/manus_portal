@@ -9,13 +9,20 @@ $scopeParams = $isAdmin ? [] : [$uid];
 
 $summaryStmt = db()->prepare(
     "SELECT COUNT(*) exam_count,
-            COALESCE(SUM(CASE WHEN e.status='published' THEN 1 ELSE 0 END),0) published_count
+            COALESCE(SUM(CASE WHEN e.status='published' THEN 1 ELSE 0 END),0) published_count,
+            COALESCE(SUM(CASE WHEN e.status='draft' THEN 1 ELSE 0 END),0) draft_count,
+            COALESCE(SUM(CASE WHEN e.status='closed' THEN 1 ELSE 0 END),0) closed_count
      FROM exams e$scopeSql"
 );
 $summaryStmt->execute($scopeParams);
 $examSummary = $summaryStmt->fetch();
 $examCount = (int) ($examSummary['exam_count'] ?? 0);
 $publishedCount = (int) ($examSummary['published_count'] ?? 0);
+$examStatusCounts = [
+    'draft' => (int) ($examSummary['draft_count'] ?? 0),
+    'published' => $publishedCount,
+    'closed' => (int) ($examSummary['closed_count'] ?? 0),
+];
 
 $questionCountStmt = db()->prepare('SELECT COUNT(q.id) FROM questions q JOIN exams e ON e.id=q.exam_id' . $scopeSql);
 $questionCountStmt->execute($scopeParams);
@@ -23,6 +30,34 @@ $questionCount = (int) $questionCountStmt->fetchColumn();
 $attemptCountStmt = db()->prepare('SELECT COUNT(a.id) FROM attempts a JOIN exams e ON e.id=a.exam_id' . $scopeSql);
 $attemptCountStmt->execute($scopeParams);
 $attemptCount = (int) $attemptCountStmt->fetchColumn();
+$teacherDashboardChartStmt = db()->prepare(
+    "SELECT e.id,e.title,s.title subject_title,
+            COALESCE(SUM(CASE WHEN a.revoked_at IS NULL AND a.status IN ('submitted','reviewed') THEN 1 ELSE 0 END),0) submitted_count,
+            COALESCE(SUM(CASE WHEN a.id IS NOT NULL AND a.revoked_at IS NULL AND a.status='in_progress' THEN 1 ELSE 0 END),0) in_progress_count
+     FROM exams e
+     JOIN subjects s ON s.id=e.subject_id
+     LEFT JOIN attempts a ON a.exam_id=e.id$scopeSql
+     GROUP BY e.id,e.title,s.title
+     ORDER BY e.id DESC
+     LIMIT 8"
+);
+$teacherDashboardChartStmt->execute($scopeParams);
+$teacherDashboardChartRows = $teacherDashboardChartStmt->fetchAll();
+$teacherDashboardChartData = [
+    'status' => [
+        'labels' => ['پیش‌نویس', 'منتشرشده', 'بسته'],
+        'values' => [$examStatusCounts['draft'], $examStatusCounts['published'], $examStatusCounts['closed']],
+    ],
+    'activity' => [
+        'labels' => array_map(static fn($row) => (string) $row['title'] . ' · ' . (string) $row['subject_title'], $teacherDashboardChartRows),
+        'submitted' => array_map(static fn($row) => (int) $row['submitted_count'], $teacherDashboardChartRows),
+        'inProgress' => array_map(static fn($row) => (int) $row['in_progress_count'], $teacherDashboardChartRows),
+    ],
+];
+$teacherDashboardChartDataJson = json_encode(
+    $teacherDashboardChartData,
+    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+) ?: '{}';
 
 $pageSize = 12;
 $requestedPage = max(1, get_int('page'));
@@ -68,6 +103,7 @@ require __DIR__ . '/../partials/header.php';
     <div class="role-stat-card teacher-stat-questions"><span class="teacher-stat-icon" aria-hidden="true"></span><span class="teacher-stat-label">پرسش‌ها</span><strong><?=number_format($questionCount)?></strong><small>مجموع پرسش‌ها</small></div>
     <div class="role-stat-card teacher-stat-attempts"><span class="teacher-stat-icon" aria-hidden="true"></span><span class="teacher-stat-label">پاسخ‌ها</span><strong><?=number_format($attemptCount)?></strong><small>تلاش‌های ثبت‌شده</small></div>
 </div>
+<?php require __DIR__ . '/../partials/teacher_dashboard_charts.php'; ?>
 <div class="teacher-actions">
     <a class="teacher-action-card teacher-action-exams" href="<?=e(url('teacher/exams.php'))?>"><span class="action-icon" aria-hidden="true"></span><h3>ساخت آزمون جدید</h3><p>ساخت آزمون برای کلاس‌های منتسب</p><b>شروع ساخت ←</b></a>
     <a class="teacher-action-card teacher-action-bank" href="<?=e(url('teacher/question_bank.php'))?>"><span class="action-icon" aria-hidden="true"></span><h3>بانک سؤال</h3><p>ذخیره و استفادهٔ مجدد از پرسش‌ها</p><b>مشاهده بانک ←</b></a>
