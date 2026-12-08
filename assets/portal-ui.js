@@ -184,3 +184,115 @@
     subjectSelect.addEventListener('change', function () { filterExamOptions(true); });
     filterExamOptions(false);
 })();
+
+
+(function () {
+    'use strict';
+
+    var sidebarConfigs = [
+        { selector: '.bank-navigation-sidebar', workspace: '.bank-workspace', kind: 'bank', breakpoint: 950, panel: '.bank-navigation-panel' },
+        { selector: '.report-sidebar', workspace: '.report-workspace', kind: 'reports', breakpoint: 950, panel: '.report-sidebar-card' },
+        { selector: '.class-picker-panel', workspace: '.class-workspace', kind: 'classes', breakpoint: 800, panel: '.class-picker-panel' }
+    ];
+    var reportIcons = [
+        '<path d="M4 6h16M4 12h11M4 18h16"/><circle cx="18" cy="12" r="2"/>',
+        '<path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/>',
+        '<path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-7"/>',
+        '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'
+    ];
+
+    function makeSvg(path) {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+    }
+
+    function storageGet(key) {
+        try { return window.localStorage.getItem(key) === '1'; }
+        catch (error) { return false; }
+    }
+
+    function storageSet(key, value) {
+        try { window.localStorage.setItem(key, value ? '1' : '0'); }
+        catch (error) { /* Keep the control usable when storage is unavailable. */ }
+    }
+
+    sidebarConfigs.forEach(function (config) {
+        document.querySelectorAll(config.selector).forEach(function (sidebar) {
+            var workspace = sidebar.closest(config.workspace);
+            var panel = sidebar.querySelector(config.panel) || sidebar;
+            if (!workspace || !panel) return;
+
+            workspace.classList.add('sidebar-workspace');
+            sidebar.classList.add('sidebar-collapsible');
+            sidebar.dataset.sidebarKind = config.kind;
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                var labelNode = link.querySelector('.report-nav-copy strong, .bank-section-link-copy strong, .class-picker-item strong');
+                var label = labelNode ? labelNode.textContent.trim() : link.textContent.replace(/\s+/g, ' ').trim();
+                if (label && !link.hasAttribute('aria-label')) link.setAttribute('aria-label', label);
+                if (label && !link.title) link.title = label;
+            });
+            workspace.style.setProperty('--sidebar-open-width', config.kind === 'reports' ? '250px' : config.kind === 'classes' ? '285px' : '275px');
+            workspace.style.setProperty('--sidebar-closed-width', '68px');
+
+            if (config.kind === 'reports') {
+                sidebar.querySelectorAll('.report-nav-index').forEach(function (badge, index) {
+                    badge.innerHTML = makeSvg(reportIcons[index % reportIcons.length]);
+                    badge.setAttribute('aria-hidden', 'true');
+                });
+            }
+
+            if (config.kind === 'classes') {
+                sidebar.querySelectorAll('.class-picker-item').forEach(function (item) {
+                    var name = item.querySelector('strong');
+                    var text = item.textContent.replace(/\s+/g, ' ').trim();
+                    item.title = text;
+                    if (name) item.setAttribute('aria-label', name.textContent.trim());
+                    if (!item.querySelector('.class-picker-item-icon')) {
+                        var icon = document.createElement('span');
+                        icon.className = 'class-picker-item-icon';
+                        icon.setAttribute('aria-hidden', 'true');
+                        icon.innerHTML = makeSvg('<path d="M3 10 12 5l9 5v9H3zM7 19v-6h10v6M8 10h.01M12 10h.01M16 10h.01"/>');
+                        item.insertBefore(icon, item.firstChild);
+                    }
+                });
+            }
+
+            var controlRow = document.createElement('div');
+            controlRow.className = 'sidebar-collapse-control';
+            var toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'sidebar-collapse-toggle';
+            toggle.innerHTML = makeSvg('<path d="m14 6-6 6 6 6"/><path d="M20 6v12"/>');
+            controlRow.appendChild(toggle);
+            panel.insertBefore(controlRow, panel.firstChild);
+
+            var preferenceKey = 'portal-sidebar-compact-' + config.kind;
+            var compact = storageGet(preferenceKey);
+
+            function applyState() {
+                var canCollapse = window.innerWidth > config.breakpoint;
+                controlRow.hidden = !canCollapse;
+                var compactNow = compact && canCollapse;
+                workspace.classList.toggle('sidebar-is-compact', compactNow);
+                var expandedNow = !compactNow || sidebar.matches(':hover') || sidebar.contains(document.activeElement);
+                toggle.setAttribute('aria-expanded', expandedNow ? 'true' : 'false');
+                toggle.setAttribute('aria-label', compactNow ? 'باز نگه داشتن منوی کناری' : 'جمع کردن منوی کناری');
+                toggle.title = compactNow ? 'باز نگه داشتن منوی کناری' : 'جمع کردن منوی کناری';
+            }
+
+            toggle.addEventListener('click', function () {
+                compact = !compact;
+                storageSet(preferenceKey, compact);
+                applyState();
+            });
+
+            window.addEventListener('resize', applyState);
+            sidebar.addEventListener('mouseenter', applyState);
+            sidebar.addEventListener('mouseleave', applyState);
+            sidebar.addEventListener('focusin', applyState);
+            sidebar.addEventListener('focusout', applyState);
+            applyState();
+        });
+    });
+})();
