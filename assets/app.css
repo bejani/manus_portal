@@ -993,3 +993,26 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 .student-dashboard-panel[hidden]{display:none!important}
 
 .report-side-nav a.active{border-color:transparent;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;box-shadow:0 9px 20px color-mix(in srgb,var(--primary) 24%,transparent)}.report-side-nav a.active .report-nav-index{background:rgba(255,255,255,.15);color:#fff}.report-side-nav a.active .report-nav-copy small{color:rgba(255,255,255,.84)}[data-report-panel][hidden]{display:none!important}
+
+
+/* Brighter, role-scoped teacher header and persistent top navigation. */
+.role-teacher .site-header{background:linear-gradient(112deg,#0f766e 0%,#0284c7 48%,#6d28d9 100%);box-shadow:0 7px 24px rgba(8,95,135,.22)}
+.role-teacher .site-header .brand{color:#fff;text-shadow:0 1px 2px rgba(15,23,42,.14)}
+.role-teacher .site-header .user-menu{color:#f0fdfa}
+.role-teacher .site-header .notification-link{color:#fff}
+.teacher-nav{border-top:1px solid rgba(255,255,255,.2);background:rgba(15,23,42,.13);backdrop-filter:blur(10px)}
+.teacher-nav-inner{display:flex;min-height:58px;align-items:center;gap:14px;overflow:auto;white-space:nowrap}
+.teacher-nav-label{flex:0 0 auto;padding:7px 11px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.13);color:#f0fdfa;font-size:.76rem;font-weight:900}
+.teacher-nav-links{display:flex;min-width:0;align-items:center;gap:7px}
+.teacher-nav-link{position:relative;display:inline-flex;min-height:40px;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:.8rem;font-weight:800;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.teacher-nav-link:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;box-shadow:0 6px 15px rgba(15,23,42,.14)}
+.teacher-nav-link:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+.teacher-nav-link.is-active{border-color:#fff;background:#fff;color:#075985;box-shadow:0 6px 16px rgba(15,23,42,.16)}
+.teacher-nav-icon{display:grid;width:25px;height:25px;place-items:center;border-radius:8px;background:rgba(255,255,255,.16);color:#fef3c7;font-size:1rem;font-weight:900}
+.teacher-nav-link.is-active .teacher-nav-icon{background:#cffafe;color:#0e7490}
+.teacher-hero{background:linear-gradient(120deg,#0284c7 0%,#6366f1 54%,#c026d3 100%);box-shadow:0 18px 38px rgba(79,70,229,.22)}
+.teacher-hero p{color:#f5f3ff}
+.teacher-account-hero{margin-bottom:20px;padding:24px 28px;border-radius:22px;background:linear-gradient(120deg,#0ea5e9,#6366f1 58%,#c026d3);color:#fff;box-shadow:0 14px 30px rgba(79,70,229,.17)}
+.teacher-account-hero h1{margin:4px 0 8px}
+.teacher-account-hero p{margin:0;color:#f5f3ff}
+@media(max-width:760px){.teacher-nav-inner{min-height:54px;gap:8px;padding-top:5px;padding-bottom:5px}.teacher-nav-label{display:none}.teacher-nav-links{width:100%;gap:6px;overflow-x:auto;padding:2px 2px 6px}.teacher-nav-link{min-height:38px;padding:6px 9px;font-size:.75rem}.teacher-nav-icon{width:23px;height:23px}}

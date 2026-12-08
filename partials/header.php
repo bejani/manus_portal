@@ -11,6 +11,13 @@ $adminNav = [
     ['admin/question_bank.php', '?', 'بانک سؤال'],
     ['admin/analytics.php', '▥', 'گزارش‌ها'],
 ];
+$teacherNav = [
+    ['teacher/index.php', '⌂', 'داشبورد', ['index.php']],
+    ['teacher/question_bank.php', '▤', 'بانک سؤال', ['question_bank.php', 'import_questions.php']],
+    ['teacher/exams.php', '✎', 'آزمون‌ها', ['exams.php', 'attempts.php', 'results.php', 'exam_report.php', 'exam_report_export.php', 'exam_scores_export.php', 'exam_questions_export.php', 'preview_exam.php', 'grade.php', 'review_short_answers.php']],
+    ['teacher/students.php', '♙', 'دانش‌آموزان', ['students.php', 'feedback.php']],
+    ['teacher/account.php', '⚙', 'حساب کاربری', ['account.php']],
+];
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -45,6 +52,19 @@ $adminNav = [
                     <?php endforeach; ?>
                 </div>
                 <a class="admin-nav-more" href="<?= e(url('admin/audit_logs.php')) ?>"><span class="admin-nav-icon" aria-hidden="true">⚙</span><span>امنیت و پشتیبان‌گیری</span></a>
+            </div>
+        </nav>
+    <?php endif; ?>
+    <?php if (($u['role'] ?? '') === 'teacher'): ?>
+        <nav class="teacher-nav" aria-label="ناوبری همکاران">
+            <div class="container teacher-nav-inner">
+                <span class="teacher-nav-label">ناوبری همکار</span>
+                <div class="teacher-nav-links">
+                    <?php foreach ($teacherNav as [$path, $icon, $label, $pages]): ?>
+                        <?php $isActive = in_array($currentPage, $pages, true); ?>
+                        <a class="teacher-nav-link<?= $isActive ? ' is-active' : '' ?>" href="<?= e(url($path)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><span class="teacher-nav-icon" aria-hidden="true"><?= e($icon) ?></span><span><?= e($label) ?></span></a>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </nav>
     <?php endif; ?>
