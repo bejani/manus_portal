@@ -79,7 +79,8 @@ $exams = $examStmt->fetchAll();
 $teacherCoursesStmt = db()->prepare('SELECT DISTINCT s.title subject_title,c.title class_title,c.grade_level,c.section_name FROM class_subjects cs JOIN subjects s ON s.id=cs.subject_id JOIN classes c ON c.id=cs.class_id WHERE cs.teacher_id=? AND s.is_active=1 ORDER BY s.title,c.title');
 $teacherCoursesStmt->execute([$uid]);
 $teacherCourses = $teacherCoursesStmt->fetchAll();
-$title = 'پنل معلم';
+$title = $isAdmin ? 'پنل معلم' : 'داشبورد همکار';
+$brandText = $isAdmin ? null : 'داشبورد همکار';
 require __DIR__ . '/../partials/header.php';
 ?>
 <div class="teacher-hero">
@@ -103,13 +104,31 @@ require __DIR__ . '/../partials/header.php';
     <div class="role-stat-card teacher-stat-questions"><span class="teacher-stat-icon" aria-hidden="true"></span><span class="teacher-stat-label">پرسش‌ها</span><strong><?=number_format($questionCount)?></strong><small>مجموع پرسش‌ها</small></div>
     <div class="role-stat-card teacher-stat-attempts"><span class="teacher-stat-icon" aria-hidden="true"></span><span class="teacher-stat-label">پاسخ‌ها</span><strong><?=number_format($attemptCount)?></strong><small>تلاش‌های ثبت‌شده</small></div>
 </div>
-<?php require __DIR__ . '/../partials/teacher_dashboard_charts.php'; ?>
-<div class="teacher-actions">
+<div class="teacher-dashboard-workspace">
+    <aside class="teacher-dashboard-sidebar" aria-label="منوی داشبورد همکار">
+        <section class="bank-navigation-panel teacher-dashboard-navigation-panel" aria-label="بخش‌های داشبورد">
+            <div class="bank-navigation-heading"><div><span class="eyebrow">دسترسی سریع</span><h2>بخش‌های داشبورد</h2></div><p>برای نمایش یک بخش، آن را انتخاب کنید.</p></div>
+            <nav class="bank-section-nav" aria-label="بخش‌های داشبورد">
+                <a href="#teacher-dashboard-charts" class="bank-section-link" data-teacher-dashboard-link="teacher-dashboard-charts"><span class="bank-section-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bank-section-link-copy"><strong>نمودارهای عملکرد</strong><small>آمار آزمون‌ها و تلاش‌های اخیر</small></span><span class="bank-section-link-state" aria-hidden="true">←</span></a>
+                <a href="#teacher-dashboard-actions" class="bank-section-link" data-teacher-dashboard-link="teacher-dashboard-actions"><span class="bank-section-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 13h5M8 17h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bank-section-link-copy"><strong>دسترسی‌های سریع</strong><small>آزمون، بانک سؤال، دانش‌آموز و بازخورد</small></span><span class="bank-section-link-state" aria-hidden="true">←</span></a>
+                <a href="#teacher-dashboard-exams" class="bank-section-link" data-teacher-dashboard-link="teacher-dashboard-exams"><span class="bank-section-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bank-section-link-copy"><strong>آزمون‌های اخیر</strong><small>مدیریت آزمون‌ها و مشاهدهٔ نتایج</small></span><span class="bank-section-link-state" aria-hidden="true">←</span></a>
+            </nav>
+        </section>
+    </aside>
+    <div class="teacher-dashboard-content">
+        <section id="teacher-dashboard-charts" data-teacher-dashboard-panel>
+            <?php require __DIR__ . '/../partials/teacher_dashboard_charts.php'; ?>
+        </section>
+        <section id="teacher-dashboard-actions" data-teacher-dashboard-panel>
+            <div class="section-heading role-section-heading"><div><span class="eyebrow">کارهای پرتکرار</span><h2>دسترسی‌های سریع</h2><p class="muted">ابزارهای اصلی مدیریت کلاس و آزمون</p></div></div>
+            <div class="teacher-actions">
     <a class="teacher-action-card teacher-action-exams" href="<?=e(url('teacher/exams.php'))?>"><span class="action-icon" aria-hidden="true"></span><h3>ساخت آزمون جدید</h3><p>ساخت آزمون برای کلاس‌های منتسب</p><b>شروع ساخت ←</b></a>
     <a class="teacher-action-card teacher-action-bank" href="<?=e(url('teacher/question_bank.php'))?>"><span class="action-icon" aria-hidden="true"></span><h3>بانک سؤال</h3><p>ذخیره و استفادهٔ مجدد از پرسش‌ها</p><b>مشاهده بانک ←</b></a>
     <a class="teacher-action-card teacher-action-students purple" href="<?=e(url('teacher/students.php'))?>"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A5.5 5.5 0 0 1 8 13h2a5.5 5.5 0 0 1 5.5 5.5V20"/><path d="M17.5 8.5v6M14.5 11.5h6"/></svg></span><h3>مدیریت دانش‌آموزان</h3><p>تعریف حساب دانش‌آموز و افزودن به کلاس‌های منتسب</p><b>مدیریت کلاس ←</b></a>
     <a class="teacher-action-card teacher-action-feedback" href="<?=e(url('teacher/feedback.php'))?>"><span class="action-icon" aria-hidden="true"></span><h3>بازخورد دانش‌آموزان</h3><p>ثبت برنامهٔ تمرینی و نکات آموزشی</p><b>ثبت بازخورد ←</b></a>
-</div>
+            </div>
+        </section>
+        <section id="teacher-dashboard-exams" data-teacher-dashboard-panel>
 <div class="section-heading role-section-heading">
     <div><span class="eyebrow">مدیریت آزمون‌ها</span><h2>آزمون‌های اخیر</h2><span class="muted"><?=number_format($examCount)?> آزمون — صفحهٔ <?=number_format($page)?> از <?=number_format($totalPages)?></span></div>
     <a class="btn btn-light btn-sm" href="<?=e(url('teacher/exams.php'))?>">آزمون جدید</a>
@@ -136,4 +155,7 @@ require __DIR__ . '/../partials/header.php';
         </div>
     </nav>
 <?php endif; ?>
+        </section>
+    </div>
+</div>
 <?php require __DIR__ . '/../partials/footer.php'; ?>

@@ -192,6 +192,7 @@
     var sidebarConfigs = [
         { selector: '.bank-navigation-sidebar:not(.student-bank-navigation-sidebar)', workspace: '.bank-workspace', kind: 'bank', breakpoint: 950, panel: '.bank-navigation-panel' },
         { selector: '.report-sidebar', workspace: '.report-workspace', kind: 'reports', breakpoint: 950, panel: '.report-sidebar-card' },
+        { selector: '.teacher-dashboard-sidebar', workspace: '.teacher-dashboard-workspace', kind: 'teacher-dashboard', breakpoint: 950, panel: '.teacher-dashboard-navigation-panel' },
         { selector: '.student-bank-navigation-sidebar', workspace: '.student-workspace', kind: 'student', breakpoint: 950, panel: '.bank-navigation-panel' },
         { selector: '.class-picker-panel', workspace: '.class-workspace', kind: 'classes', breakpoint: 800, panel: '.class-picker-panel' }
     ];
@@ -302,6 +303,44 @@
                 }
                 window.addEventListener('popstate', restoreReportPanel);
                 window.addEventListener('hashchange', restoreReportPanel);
+            }
+
+            if (config.kind === 'teacher-dashboard') {
+                var teacherDashboardLinks = sidebar.querySelectorAll('[data-teacher-dashboard-link]');
+                var teacherDashboardPanels = workspace.querySelectorAll('[data-teacher-dashboard-panel]');
+                function showTeacherDashboardPanel(panelId, updateHistory) {
+                    var targetPanel = Array.prototype.find.call(teacherDashboardPanels, function (item) { return item.id === panelId; });
+                    if (!targetPanel) return false;
+                    teacherDashboardPanels.forEach(function (item) { item.hidden = item !== targetPanel; });
+                    teacherDashboardLinks.forEach(function (link) {
+                        var selected = link.dataset.teacherDashboardLink === panelId;
+                        link.classList.toggle('active', selected);
+                        if (selected) link.setAttribute('aria-current', 'location');
+                        else link.removeAttribute('aria-current');
+                        var state = link.querySelector('.bank-section-link-state');
+                        if (state) state.textContent = selected ? 'بخش فعلی' : '←';
+                        link.setAttribute('aria-controls', link.dataset.teacherDashboardLink);
+                    });
+                    if (updateHistory && window.location.hash !== '#' + panelId) {
+                        window.history.pushState(null, '', '#' + panelId);
+                    }
+                    window.requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+                    return true;
+                }
+                teacherDashboardLinks.forEach(function (link) {
+                    link.addEventListener('click', function (event) {
+                        if (!showTeacherDashboardPanel(link.dataset.teacherDashboardLink, true)) return;
+                        event.preventDefault();
+                    });
+                });
+                function restoreTeacherDashboardPanel() {
+                    if (!showTeacherDashboardPanel(window.location.hash.slice(1), false) && teacherDashboardLinks.length) {
+                        showTeacherDashboardPanel(teacherDashboardLinks[0].dataset.teacherDashboardLink, false);
+                    }
+                }
+                restoreTeacherDashboardPanel();
+                window.addEventListener('popstate', restoreTeacherDashboardPanel);
+                window.addEventListener('hashchange', restoreTeacherDashboardPanel);
             }
 
             if (config.kind === 'student') {

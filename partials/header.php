@@ -23,7 +23,7 @@ $adminNav = [
 <body class="role-<?= e(current_user()['role'] ?? 'guest') ?><?= $currentPage === 'exams.php' ? ' page-exams' : '' ?>">
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="<?= e(url('index.php')) ?>"><?= e($config['app']['name']) ?></a>
+        <a class="brand" href="<?= e(url('index.php')) ?>"><?= e($brandText ?? $config['app']['name']) ?></a>
         <?php if ($u = current_user()): ?>
             <div class="user-menu">
                 <?php $unreadNotifications = function_exists('unread_notification_count') ? unread_notification_count((int)$u['id']) : 0; ?>

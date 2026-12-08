@@ -905,6 +905,28 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 @media(max-width:950px){.bank-workspace{grid-template-columns:1fr;gap:0}.bank-navigation-sidebar,.bank-workspace-content{grid-column:1;grid-row:auto}.bank-navigation-panel{position:static;margin-bottom:18px;padding:15px 16px}.bank-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.bank-navigation-heading p{margin:0}.bank-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.bank-section-link{min-height:78px;padding:10px 12px}.bank-section-link-icon{flex-basis:40px;width:40px;height:40px}}
 @media(max-width:620px){.bank-navigation-heading{align-items:flex-start;flex-direction:column;gap:3px}.bank-navigation-heading p{font-size:.7rem}.bank-section-nav{grid-template-columns:1fr;gap:7px}.bank-section-link{min-height:70px}.bank-navigation-panel{padding:14px 12px}}
 
+/* Teacher dashboard sidebar and one-panel content switcher. */
+.teacher-dashboard-workspace{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;direction:rtl;margin-top:22px}
+.teacher-dashboard-sidebar{grid-column:1;grid-row:1;min-width:0}
+.teacher-dashboard-content{grid-column:2;grid-row:1;min-width:0}
+.teacher-dashboard-navigation-panel{position:sticky;top:92px;margin:0;padding:17px 14px;border:1px solid color-mix(in srgb,var(--primary) 18%,#e4eaf2);border-radius:19px;background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--primary) 4%,#fff) 100%);box-shadow:0 12px 28px rgba(25,45,85,.08)}
+.teacher-dashboard-navigation-panel .bank-navigation-heading{display:block;margin:0 3px 13px}
+.teacher-dashboard-navigation-panel .bank-navigation-heading h2{margin:1px 0 0;color:var(--primary-dark);font-size:1.05rem}
+.teacher-dashboard-navigation-panel .bank-navigation-heading p{margin:5px 0 0;color:#64748b;font-size:.73rem}
+.teacher-dashboard-navigation-panel .bank-section-nav{grid-template-columns:1fr;gap:9px}
+.teacher-dashboard-navigation-panel .bank-section-link{min-height:76px;padding:10px;border-radius:14px}
+.teacher-dashboard-navigation-panel .bank-section-link-copy strong{font-size:.86rem}
+.teacher-dashboard-navigation-panel .bank-section-link-copy small{font-size:.66rem}
+.teacher-dashboard-content>[data-teacher-dashboard-panel][hidden]{display:none!important}
+.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .teacher-dashboard-navigation-panel{width:100%;padding:10px 6px}
+.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .bank-navigation-heading{display:none}
+.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .bank-section-nav{grid-template-columns:1fr;gap:8px}
+.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .bank-section-link{display:grid;grid-template-columns:1fr;justify-items:center;min-height:50px;padding:6px;border-radius:13px}
+.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .bank-section-link-icon{flex-basis:38px;width:38px;height:38px}
+.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .bank-section-link-copy,.sidebar-workspace.sidebar-is-compact>.teacher-dashboard-sidebar .bank-section-link-state{display:none}
+@media(max-width:950px){.teacher-dashboard-workspace{grid-template-columns:1fr;gap:0}.teacher-dashboard-sidebar,.teacher-dashboard-content{grid-column:1;grid-row:auto}.teacher-dashboard-navigation-panel{position:static;margin-bottom:18px;padding:15px 16px}.teacher-dashboard-navigation-panel .bank-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.teacher-dashboard-navigation-panel .bank-navigation-heading p{margin:0}.teacher-dashboard-navigation-panel .bank-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.teacher-dashboard-navigation-panel .bank-navigation-heading{align-items:flex-start;flex-direction:column;gap:3px}.teacher-dashboard-navigation-panel .bank-navigation-heading p{font-size:.7rem}.teacher-dashboard-navigation-panel .bank-section-nav{grid-template-columns:1fr;gap:7px}.teacher-dashboard-navigation-panel .bank-section-link{min-height:70px}}
+
 /* Right-side navigation for report and results pages. */
 .report-workspace{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;direction:rtl}
 .report-sidebar{grid-column:1;grid-row:1;min-width:0}
