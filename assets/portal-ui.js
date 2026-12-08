@@ -190,17 +190,10 @@
     'use strict';
 
     var sidebarConfigs = [
-        { selector: '.bank-navigation-sidebar', workspace: '.bank-workspace', kind: 'bank', breakpoint: 950, panel: '.bank-navigation-panel' },
+        { selector: '.bank-navigation-sidebar:not(.student-bank-navigation-sidebar)', workspace: '.bank-workspace', kind: 'bank', breakpoint: 950, panel: '.bank-navigation-panel' },
         { selector: '.report-sidebar', workspace: '.report-workspace', kind: 'reports', breakpoint: 950, panel: '.report-sidebar-card' },
-        { selector: '.student-sidebar', workspace: '.student-workspace', kind: 'student', breakpoint: 950, panel: '.student-sidebar-card' },
+        { selector: '.student-bank-navigation-sidebar', workspace: '.student-workspace', kind: 'student', breakpoint: 950, panel: '.bank-navigation-panel' },
         { selector: '.class-picker-panel', workspace: '.class-workspace', kind: 'classes', breakpoint: 800, panel: '.class-picker-panel' }
-    ];
-    var studentIcons = [
-        '<path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/>',
-        '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
-        '<path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/>',
-        '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
-        '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>'
     ];
     var reportIcons = [
         '<path d="M4 6h16M4 12h11M4 18h16"/><circle cx="18" cy="12" r="2"/>',
@@ -243,8 +236,8 @@
             workspace.style.setProperty('--sidebar-open-width', config.kind === 'reports' ? '250px' : config.kind === 'classes' ? '285px' : '275px');
             workspace.style.setProperty('--sidebar-closed-width', '68px');
 
-            if (config.kind === 'reports' || config.kind === 'student') {
-                var iconSet = config.kind === 'student' ? studentIcons : reportIcons;
+            if (config.kind === 'reports') {
+                var iconSet = reportIcons;
                 sidebar.querySelectorAll('.report-nav-index').forEach(function (badge, index) {
                     badge.innerHTML = makeSvg(iconSet[index % iconSet.length]);
                     badge.setAttribute('aria-hidden', 'true');
@@ -264,6 +257,20 @@
                         icon.innerHTML = makeSvg('<path d="M3 10 12 5l9 5v9H3zM7 19v-6h10v6M8 10h.01M12 10h.01M16 10h.01"/>');
                         item.insertBefore(icon, item.firstChild);
                     }
+                });
+            }
+
+            if (config.kind === 'student') {
+                var studentLinks = sidebar.querySelectorAll('.bank-section-link[href^="#"]');
+                studentLinks.forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        studentLinks.forEach(function (item) {
+                            item.classList.remove('active');
+                            item.removeAttribute('aria-current');
+                        });
+                        link.classList.add('active');
+                        link.setAttribute('aria-current', 'location');
+                    });
                 });
             }
 
