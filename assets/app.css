@@ -864,3 +864,26 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 @media(max-width:800px){.analytics-chart-grid{grid-template-columns:1fr}.analytics-chart-trend{height:250px}.analytics-chart-bars{height:290px}}
 @media(max-width:620px){.analytics-chart-section-heading{align-items:flex-start}.analytics-chart-card{padding:16px}.analytics-chart-heading h3{font-size:.9rem}.analytics-chart-heading p{font-size:.69rem}.analytics-chart-trend{height:220px}.analytics-chart-donut{height:205px}.analytics-chart-bars{height:275px}}
 @media print{.analytics-chart-card{break-inside:avoid;box-shadow:none}}
+
+/* Prominent, card-based navigation for the question-bank views. */
+.bank-navigation-panel{margin:0 0 20px;padding:18px 20px;border:1px solid color-mix(in srgb,var(--primary) 18%,#e4eaf2);border-radius:20px;background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--primary) 4%,#fff) 100%);box-shadow:0 12px 28px rgba(25,45,85,.08)}
+.bank-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:13px}
+.bank-navigation-heading .eyebrow{color:var(--primary);font-size:.72rem}
+.bank-navigation-heading h2{margin:1px 0 0;color:var(--primary-dark);font-size:1.05rem}
+.bank-navigation-heading p{margin:0;color:#64748b;font-size:.78rem}
+.bank-section-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.bank-section-link{position:relative;display:flex;min-width:0;min-height:86px;align-items:center;justify-content:flex-start;gap:12px;padding:13px 14px;border:1px solid #e1e7f0;border-radius:15px;background:#fff;color:#243047;text-decoration:none;box-shadow:0 5px 14px rgba(20,35,65,.045);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.bank-section-link:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--primary) 38%,#dbe3ef);background:color-mix(in srgb,var(--primary) 3%,#fff);box-shadow:0 10px 20px rgba(20,35,65,.09)}
+.bank-section-link:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 38%,transparent);outline-offset:3px}
+.bank-section-link-icon{display:grid;flex:0 0 44px;width:44px;height:44px;place-items:center;border:1px solid color-mix(in srgb,var(--primary) 15%,#e7eaf1);border-radius:13px;background:color-mix(in srgb,var(--primary) 8%,#fff);color:var(--primary);transition:inherit}
+.bank-section-link-icon svg{width:22px;height:22px}
+.bank-section-link-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.bank-section-link-copy strong{color:inherit;font-size:.92rem;font-weight:900;line-height:1.5}
+.bank-section-link-copy small{color:#667085;font-size:.7rem;line-height:1.55}
+.bank-section-link-state{flex:0 0 auto;color:#8490a3;font-size:.7rem;font-weight:800;white-space:nowrap}
+.bank-section-link.active{transform:translateY(-2px);border-color:transparent;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;box-shadow:0 10px 22px color-mix(in srgb,var(--primary) 27%,transparent)}
+.bank-section-link.active .bank-section-link-icon{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff}
+.bank-section-link.active .bank-section-link-copy strong{color:#fff}
+.bank-section-link.active .bank-section-link-copy small,.bank-section-link.active .bank-section-link-state{color:rgba(255,255,255,.84)}
+@media(max-width:760px){.bank-navigation-heading{align-items:flex-start;flex-direction:column;gap:3px}.bank-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.bank-navigation-panel{padding:15px 13px;border-radius:16px}.bank-navigation-heading p{font-size:.73rem}.bank-section-nav{grid-template-columns:1fr;gap:8px}.bank-section-link{min-height:76px;padding:10px 12px}}
