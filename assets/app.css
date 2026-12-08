@@ -967,3 +967,5 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 
 .sidebar-collapse-toggle svg{transition:transform .18s ease}
 .sidebar-collapse-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+.student-dashboard-panel[hidden]{display:none!important}

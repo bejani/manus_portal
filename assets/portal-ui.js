@@ -261,17 +261,35 @@
             }
 
             if (config.kind === 'student') {
-                var studentLinks = sidebar.querySelectorAll('.bank-section-link[href^="#"]');
-                studentLinks.forEach(function (link) {
-                    link.addEventListener('click', function () {
-                        studentLinks.forEach(function (item) {
-                            item.classList.remove('active');
-                            item.removeAttribute('aria-current');
-                        });
-                        link.classList.add('active');
-                        link.setAttribute('aria-current', 'location');
+                var studentPanelLinks = sidebar.querySelectorAll('[data-student-panel-link]');
+                var studentPanels = workspace.querySelectorAll('[data-student-panel]');
+                function showStudentPanel(panelId, updateHistory) {
+                    var targetPanel = Array.prototype.find.call(studentPanels, function (panel) { return panel.id === panelId; });
+                    if (!targetPanel) return false;
+                    studentPanels.forEach(function (panel) { panel.hidden = panel !== targetPanel; });
+                    studentPanelLinks.forEach(function (link) {
+                        var selected = link.dataset.studentPanelLink === panelId;
+                        link.classList.toggle('active', selected);
+                        if (selected) link.setAttribute('aria-current', 'location');
+                        else link.removeAttribute('aria-current');
+                        var state = link.querySelector('.bank-section-link-state');
+                        if (state) state.textContent = selected ? 'بخش فعلی' : '←';
+                    });
+                    if (updateHistory && window.location.hash !== '#' + panelId) {
+                        window.history.pushState(null, '', '#' + panelId);
+                    }
+                    return true;
+                }
+                studentPanelLinks.forEach(function (link) {
+                    link.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        showStudentPanel(link.dataset.studentPanelLink, true);
                     });
                 });
+                var initialPanel = window.location.hash.slice(1);
+                if (!showStudentPanel(initialPanel, false)) showStudentPanel('active-exams', false);
+                window.addEventListener('popstate', function () { showStudentPanel(window.location.hash.slice(1), false); });
+                window.addEventListener('hashchange', function () { showStudentPanel(window.location.hash.slice(1), false); });
             }
 
             var controlRow = document.createElement('div');
