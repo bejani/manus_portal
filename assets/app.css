@@ -925,45 +925,45 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 
 
 /* Shared collapsible behavior for existing bank, report, and class sidebars. */
+.sidebar-workspace{transition:grid-template-columns .22s ease}
 .sidebar-workspace.sidebar-is-compact{grid-template-columns:var(--sidebar-closed-width,68px) minmax(0,1fr);gap:14px}
 .sidebar-workspace .sidebar-collapsible{box-sizing:border-box;min-width:0;transition:width .2s ease,min-width .2s ease}
 .sidebar-workspace.sidebar-is-compact>.sidebar-collapsible{position:relative;z-index:2;width:var(--sidebar-closed-width,68px);min-width:var(--sidebar-closed-width,68px);justify-self:start}
-.sidebar-workspace.sidebar-is-compact>.sidebar-collapsible:hover,.sidebar-workspace.sidebar-is-compact>.sidebar-collapsible:focus-within{z-index:30;width:min(var(--sidebar-open-width,275px),calc(100vw - 28px));min-width:min(var(--sidebar-open-width,275px),calc(100vw - 28px));filter:drop-shadow(0 12px 22px rgba(15,23,42,.16))}
 .sidebar-collapse-control{display:flex;align-items:center;justify-content:flex-start;margin:0 0 9px}
 .sidebar-collapse-toggle{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid #dbe4f0;border-radius:11px;background:#fff;color:var(--primary-dark);cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
 .sidebar-collapse-toggle:hover{border-color:color-mix(in srgb,var(--primary) 42%,#dbe4f0);background:color-mix(in srgb,var(--primary) 6%,#fff)}
 .sidebar-collapse-toggle:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 38%,transparent);outline-offset:2px}
 .sidebar-collapse-toggle svg{width:19px;height:19px}
-.sidebar-workspace.sidebar-is-compact>.sidebar-collapsible:not(:hover):not(:focus-within) .sidebar-collapse-control{justify-content:center;margin-bottom:10px}
-.sidebar-workspace.sidebar-is-compact>.sidebar-collapsible:not(:hover):not(:focus-within) .sidebar-collapse-toggle{flex-basis:38px;width:38px;height:38px}
+.sidebar-workspace.sidebar-is-compact>.sidebar-collapsible .sidebar-collapse-control{justify-content:center;margin-bottom:10px}
+.sidebar-workspace.sidebar-is-compact>.sidebar-collapsible .sidebar-collapse-toggle{flex-basis:38px;width:38px;height:38px}
 
 /* Bank menu: preserve its existing SVG icons and suppress only descriptive text. */
-.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-navigation-panel{width:100%;padding:10px 6px}
-.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-navigation-heading{display:none}
-.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-section-nav{grid-template-columns:1fr;gap:8px}
-.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-section-link{grid-template-columns:1fr;justify-items:center;min-height:50px;padding:6px;border-radius:13px}
-.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-section-link-icon{flex-basis:38px;width:38px;height:38px}
-.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-section-link-copy,.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar:not(:hover):not(:focus-within) .bank-section-link-state{display:none}
+.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-navigation-panel{width:100%;padding:10px 6px}
+.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-navigation-heading{display:none}
+.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-section-nav{grid-template-columns:1fr;gap:8px}
+.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-section-link{grid-template-columns:1fr;justify-items:center;min-height:50px;padding:6px;border-radius:13px}
+.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-section-link-icon{flex-basis:38px;width:38px;height:38px}
+.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-section-link-copy,.sidebar-workspace.sidebar-is-compact>.bank-navigation-sidebar .bank-section-link-state{display:none}
 
 /* Reports menu: section-number badges become compact SVG icons. */
 .report-nav-index svg{display:block;width:18px;height:18px}
-.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-sidebar-card{width:100%;padding:10px 6px}
-.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-sidebar-card>.eyebrow,.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-sidebar-card>h2{display:none}
-.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-side-nav{gap:8px}
-.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-side-nav a{justify-content:center;min-height:48px;padding:6px}
-.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-nav-index{display:grid;flex:0 0 38px;width:38px;height:38px;margin:0;border-radius:12px}
-.sidebar-workspace.sidebar-is-compact>.report-sidebar:not(:hover):not(:focus-within) .report-nav-copy{display:none}
+.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-sidebar-card{width:100%;padding:10px 6px}
+.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-sidebar-card>.eyebrow,.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-sidebar-card>h2{display:none}
+.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-side-nav{gap:8px}
+.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-side-nav a{justify-content:center;min-height:48px;padding:6px}
+.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-nav-index{display:grid;flex:0 0 38px;width:38px;height:38px;margin:0;border-radius:12px}
+.sidebar-workspace.sidebar-is-compact>.report-sidebar .report-nav-copy{display:none}
 
 /* Class picker: each class remains selectable by its classroom glyph. */
 .class-picker-item-icon{display:none}
 .class-picker-item-icon svg{display:block;width:22px;height:22px}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within){padding:10px 6px}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-heading{display:none}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) #class-picker-search{display:none}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-list{gap:8px;max-height:65vh;padding:0;overflow:auto}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-item{display:grid;grid-template-columns:1fr;justify-items:center;min-height:48px;padding:7px;border-color:transparent;border-radius:12px}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-item-icon{display:block;color:#4055b5}
-.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-item>strong,.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-item>span:not(.class-picker-item-icon),.sidebar-workspace.sidebar-is-compact>.class-picker-panel:not(:hover):not(:focus-within) .class-picker-item>small{display:none}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel{padding:10px 6px}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-heading{display:none}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel #class-picker-search{display:none}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-list{gap:8px;max-height:65vh;padding:0;overflow:auto}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-item{display:grid;grid-template-columns:1fr;justify-items:center;min-height:48px;padding:7px;border-color:transparent;border-radius:12px}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-item-icon{display:block;color:#4055b5}
+.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-item>strong,.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-item>span:not(.class-picker-item-icon),.sidebar-workspace.sidebar-is-compact>.class-picker-panel .class-picker-item>small{display:none}
 
 .sidebar-collapse-toggle svg{transition:transform .18s ease}
 .sidebar-collapse-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}

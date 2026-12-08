@@ -275,10 +275,9 @@
                 controlRow.hidden = !canCollapse;
                 var compactNow = compact && canCollapse;
                 workspace.classList.toggle('sidebar-is-compact', compactNow);
-                var expandedNow = !compactNow || sidebar.matches(':hover') || sidebar.contains(document.activeElement);
-                toggle.setAttribute('aria-expanded', expandedNow ? 'true' : 'false');
-                toggle.setAttribute('aria-label', compactNow ? 'باز نگه داشتن منوی کناری' : 'جمع کردن منوی کناری');
-                toggle.title = compactNow ? 'باز نگه داشتن منوی کناری' : 'جمع کردن منوی کناری';
+                toggle.setAttribute('aria-expanded', compactNow ? 'false' : 'true');
+                toggle.setAttribute('aria-label', compactNow ? 'باز کردن منوی کناری' : 'جمع کردن منوی کناری');
+                toggle.title = compactNow ? 'باز کردن منوی کناری' : 'جمع کردن منوی کناری';
             }
 
             toggle.addEventListener('click', function () {
@@ -288,10 +287,6 @@
             });
 
             window.addEventListener('resize', applyState);
-            sidebar.addEventListener('mouseenter', applyState);
-            sidebar.addEventListener('mouseleave', applyState);
-            sidebar.addEventListener('focusin', applyState);
-            sidebar.addEventListener('focusout', applyState);
             applyState();
         });
     });
