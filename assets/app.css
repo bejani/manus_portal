@@ -716,7 +716,7 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 
 
 /* Compact, responsive report filters. */
-.analytics-filter-panel{padding:18px 20px;background:linear-gradient(135deg,#fff,#f7f8ff);border-color:#e1e7f2}
+.analytics-filter-panel{margin-bottom:20px;padding:18px 20px;background:linear-gradient(135deg,#fff,#f7f8ff);border-color:#e1e7f2}
 .analytics-filter-panel .section-heading{margin-bottom:14px}
 .analytics-filters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr)) auto;gap:12px;align-items:end}
 .analytics-filters .form-group{min-width:0;margin:0}

@@ -263,10 +263,12 @@
             if (config.kind === 'reports') {
                 var reportLinks = sidebar.querySelectorAll('.report-side-nav a[href^="#"]');
                 var reportPanels = workspace.querySelectorAll('[data-report-panel]');
+                var reportSectionInput = document.querySelector('.analytics-filters input[name="report_section"]');
                 function showReportPanel(panelId, updateHistory) {
                     var targetPanel = Array.prototype.find.call(reportPanels, function (panel) { return panel.id === panelId; });
                     if (!targetPanel) return false;
                     reportPanels.forEach(function (panel) { panel.hidden = panel !== targetPanel; });
+                    if (reportSectionInput) reportSectionInput.value = panelId;
                     reportLinks.forEach(function (link) {
                         var selected = link.getAttribute('href') === '#' + panelId;
                         link.classList.toggle('active', selected);
