@@ -969,3 +969,5 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 .sidebar-collapse-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 
 .student-dashboard-panel[hidden]{display:none!important}
+
+.report-side-nav a.active{border-color:transparent;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;box-shadow:0 9px 20px color-mix(in srgb,var(--primary) 24%,transparent)}.report-side-nav a.active .report-nav-index{background:rgba(255,255,255,.15);color:#fff}.report-side-nav a.active .report-nav-copy small{color:rgba(255,255,255,.84)}[data-report-panel][hidden]{display:none!important}

@@ -60,12 +60,12 @@ require __DIR__ . '/../partials/header.php';
 ?>
 <div class="report-workspace"><aside class="report-sidebar"><section class="report-sidebar-card"><span class="eyebrow">دسترسی سریع</span><h2>بخش‌های نتایج</h2><nav class="report-side-nav" aria-label="بخش‌های گزارش"><a href="#teacher-results-summary"><span class="report-nav-index">01</span><span class="report-nav-copy"><strong>خلاصهٔ نتایج</strong><small>میانگین و بازهٔ نمره‌ها</small></span></a><a href="#teacher-results-list"><span class="report-nav-index">02</span><span class="report-nav-copy"><strong>فهرست دانش‌آموزان</strong><small>جست‌وجو و صفحه‌بندی</small></span></a><a href="<?=e(url('teacher/exam_report.php?exam_id='.$examId))?>"><span class="report-nav-index">03</span><span class="report-nav-copy"><strong>گزارش تفصیلی آزمون</strong><small>تحلیل سؤال، فصل و نوع</small></span></a></nav></section></aside><div class="report-workspace-content"><h1>نتایج: <?=e($exam['title'])?></h1>
 <p class="muted"><?=e($exam['subject_title'])?> — <?=e($exam['class_title'])?></p>
-<div id="teacher-results-summary" class="grid grid-3 report-anchor">
+<div id="teacher-results-summary" data-report-panel class="grid grid-3 report-anchor">
     <div class="card stat"><span>تعداد پاسخ‌ها</span><strong><?=number_format($totalRows)?></strong></div>
     <div class="card stat"><span>میانگین نمره (از <?=format_score($exam['total_score'])?>)</span><strong><?=format_score($average)?></strong></div>
     <div class="card stat"><span>بیشینه / کمینه (از <?=format_score($exam['total_score'])?>)</span><strong><?=format_score($highest)?> / <?=format_score($lowest)?></strong></div>
 </div>
-<div id="teacher-results-list" class="card report-anchor">
+<div id="teacher-results-list" data-report-panel class="card report-anchor">
     <form method="get" class="search-form" style="margin-bottom:16px">
         <input type="hidden" name="exam_id" value="<?=$examId?>">
         <label for="result-search">جست‌وجوی نام یا موبایل دانش‌آموز</label>

@@ -260,6 +260,40 @@
                 });
             }
 
+            if (config.kind === 'reports') {
+                var reportLinks = sidebar.querySelectorAll('.report-side-nav a[href^="#"]');
+                var reportPanels = workspace.querySelectorAll('[data-report-panel]');
+                function showReportPanel(panelId, updateHistory) {
+                    var targetPanel = Array.prototype.find.call(reportPanels, function (panel) { return panel.id === panelId; });
+                    if (!targetPanel) return false;
+                    reportPanels.forEach(function (panel) { panel.hidden = panel !== targetPanel; });
+                    reportLinks.forEach(function (link) {
+                        var selected = link.getAttribute('href') === '#' + panelId;
+                        link.classList.toggle('active', selected);
+                        if (selected) link.setAttribute('aria-current', 'location');
+                        else link.removeAttribute('aria-current');
+                        link.setAttribute('aria-controls', link.getAttribute('href').slice(1));
+                    });
+                    if (updateHistory && window.location.hash !== '#' + panelId) {
+                        window.history.pushState(null, '', '#' + panelId);
+                    }
+                    window.requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+                    return true;
+                }
+                reportLinks.forEach(function (link) {
+                    link.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        showReportPanel(link.getAttribute('href').slice(1), true);
+                    });
+                });
+                var initialReportPanel = window.location.hash.slice(1);
+                if (!showReportPanel(initialReportPanel, false) && reportLinks.length) {
+                    showReportPanel(reportLinks[0].getAttribute('href').slice(1), false);
+                }
+                window.addEventListener('popstate', function () { showReportPanel(window.location.hash.slice(1), false); });
+                window.addEventListener('hashchange', function () { showReportPanel(window.location.hash.slice(1), false); });
+            }
+
             if (config.kind === 'student') {
                 var studentPanelLinks = sidebar.querySelectorAll('[data-student-panel-link]');
                 var studentPanels = workspace.querySelectorAll('[data-student-panel]');
