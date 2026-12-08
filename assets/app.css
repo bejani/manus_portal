@@ -887,3 +887,20 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 .bank-section-link.active .bank-section-link-copy small,.bank-section-link.active .bank-section-link-state{color:rgba(255,255,255,.84)}
 @media(max-width:760px){.bank-navigation-heading{align-items:flex-start;flex-direction:column;gap:3px}.bank-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.bank-navigation-panel{padding:15px 13px;border-radius:16px}.bank-navigation-heading p{font-size:.73rem}.bank-section-nav{grid-template-columns:1fr;gap:8px}.bank-section-link{min-height:76px;padding:10px 12px}}
+
+/* Right-side question-bank section menu. */
+.bank-workspace{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;direction:rtl}
+.bank-navigation-sidebar{grid-column:1;grid-row:1;min-width:0}
+.bank-workspace-content{grid-column:2;grid-row:1;min-width:0}
+.bank-navigation-panel{position:sticky;top:92px;margin:0;padding:17px 14px;border-radius:19px}
+.bank-navigation-heading{display:block;margin:0 3px 13px}
+.bank-navigation-heading h2{font-size:1rem;line-height:1.6}
+.bank-navigation-heading p{margin-top:5px;font-size:.73rem;line-height:1.7}
+.bank-section-nav{grid-template-columns:1fr;gap:9px}
+.bank-section-link{min-height:78px;padding:11px 10px;gap:9px;border-radius:14px}
+.bank-section-link-icon{flex-basis:40px;width:40px;height:40px;border-radius:12px}
+.bank-section-link-copy strong{font-size:.86rem}
+.bank-section-link-copy small{font-size:.66rem}
+.bank-section-link-state{font-size:.63rem}
+@media(max-width:950px){.bank-workspace{grid-template-columns:1fr;gap:0}.bank-navigation-sidebar,.bank-workspace-content{grid-column:1;grid-row:auto}.bank-navigation-panel{position:static;margin-bottom:18px;padding:15px 16px}.bank-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.bank-navigation-heading p{margin:0}.bank-section-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bank-section-link{min-height:78px;padding:10px 12px}.bank-section-link-icon{flex-basis:40px;width:40px;height:40px}}
+@media(max-width:620px){.bank-navigation-heading{align-items:flex-start;flex-direction:column;gap:3px}.bank-navigation-heading p{font-size:.7rem}.bank-section-nav{grid-template-columns:1fr;gap:7px}.bank-section-link{min-height:70px}.bank-navigation-panel{padding:14px 12px}}
