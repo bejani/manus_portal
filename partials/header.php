@@ -25,7 +25,9 @@ $teacherNav = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title><?= e($title) ?> | <?= e($config['app']['name']) ?></title>
+    <script src="<?= e(url('assets/portal-theme.js').'?v='.(string)filemtime(__DIR__.'/../assets/portal-theme.js')) ?>"></script>
     <link rel="stylesheet" href="<?= e(url('assets/app.css').'?v='.(string)filemtime(__DIR__.'/../assets/app.css')) ?>">
+    <link rel="stylesheet" href="<?= e(url('assets/portal-theme.css').'?v='.(string)filemtime(__DIR__.'/../assets/portal-theme.css')) ?>">
 </head>
 <body class="role-<?= e(current_user()['role'] ?? 'guest') ?><?= $currentPage === 'exams.php' ? ' page-exams' : '' ?>">
 <header class="site-header">
@@ -33,6 +35,9 @@ $teacherNav = [
         <a class="brand" href="<?= e(url('index.php')) ?>"><?= e($brandText ?? $config['app']['name']) ?></a>
         <?php if ($u = current_user()): ?>
             <div class="user-menu">
+                <?php if (in_array(($u['role'] ?? ''), ['admin', 'teacher', 'student'], true)): ?>
+                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="فعال‌سازی حالت تاریک" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span><span data-theme-label>حالت تیره</span></button>
+                <?php endif; ?>
                 <?php $unreadNotifications = function_exists('unread_notification_count') ? unread_notification_count((int)$u['id']) : 0; ?>
                 <?php if (($u['role'] ?? '') === 'student'): ?><a class="account-header-link" href="<?= e(url('student/account.php')) ?>">حساب کاربری</a><?php endif; ?>
                 <a class="notification-link" href="<?= e(url('notifications.php')) ?>">اعلان‌ها<?php if ($unreadNotifications > 0): ?><span class="notification-badge"><?= e((string)$unreadNotifications) ?></span><?php endif; ?></a>

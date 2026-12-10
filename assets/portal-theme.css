@@ -1,0 +1,222 @@
+/* Global theme tokens and overrides for administrator, teacher, and student pages. */
+:root {
+    color-scheme: light;
+    --surface:#fff;
+    --bg:#f4f7fb;
+    --text:#172033;
+    --muted:#667085;
+    --border:#e4eaf2;
+    --shadow:0 12px 35px rgba(25,45,85,.08);
+    --surface-soft:#f8fafc;
+    --surface-raised:#fff;
+    --text-soft:#475569;
+    --table-stripe:#f8fafc;
+    --focus-ring:color-mix(in srgb,var(--primary) 38%,transparent);
+}
+:root[data-theme="dark"] {
+    color-scheme:dark;
+    --surface:#172235;
+    --bg:#0b1220;
+    --text:#e5edf8;
+    --muted:#a5b4c8;
+    --border:#334155;
+    --shadow:0 12px 35px rgba(0,0,0,.24);
+    --surface-soft:#1e293b;
+    --surface-raised:#202d41;
+    --text-soft:#c2cede;
+    --table-stripe:#1c293c;
+    --focus-ring:color-mix(in srgb,var(--accent) 55%,transparent);
+}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--primary) 16%,var(--bg)),var(--bg) 58%);color:var(--text)}
+:root[data-theme="dark"] .role-admin{--bg:#100c1d;--surface:#21192e;--surface-soft:#2a2039;--surface-raised:#302441;--text:#f1eafa;--muted:#c1b2d2;--border:#473757;--table-stripe:#2a2039}
+:root[data-theme="dark"] .role-teacher{--bg:#071917;--surface:#142522;--surface-soft:#1c302c;--surface-raised:#213832;--text:#e6f5f0;--muted:#a9c8bd;--border:#34534b;--table-stripe:#1a2d29}
+:root[data-theme="dark"] .role-student{--bg:#091525;--surface:#16253b;--surface-soft:#1c2d45;--surface-raised:#233752;--text:#e8f1ff;--muted:#afc1d8;--border:#354b68;--table-stripe:#1c2d45}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .page-content{color:var(--text)}
+:root[data-theme="dark"] .site-header{box-shadow:0 6px 24px rgba(0,0,0,.28)}
+:root[data-theme="dark"] .site-footer{background:#080e19;color:#aab9cd;border-top:1px solid var(--border)}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .table,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .teacher-exam-card,
+:root[data-theme="dark"] .student-result-card,
+:root[data-theme="dark"] .member-row,
+:root[data-theme="dark"] .class-picker-item,
+:root[data-theme="dark"] .student-search-result,
+:root[data-theme="dark"] .admin-stat-card:not([class*="admin-stat-"]),
+:root[data-theme="dark"] .admin-alert-stat,
+:root[data-theme="dark"] .role-stat-card,
+:root[data-theme="dark"] .teacher-action-card,
+:root[data-theme="dark"] .student-stat-card{background:var(--surface);border-color:var(--border);color:var(--text);box-shadow:var(--shadow)}
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] .card h2,
+:root[data-theme="dark"] .login-box h1{color:var(--text)}
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .admin-stat-card span:last-child,
+:root[data-theme="dark"] .teacher-action-card p,
+:root[data-theme="dark"] .teacher-exam-card p{color:var(--muted)}
+:root[data-theme="dark"] label{color:var(--text-soft)}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .question-editor{background:#111b2b;border-color:#465873;color:var(--text)}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder{color:#94a3b8}
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
+:root[data-theme="dark"] option{background:#172235;color:var(--text)}
+:root[data-theme="dark"] .table{background:var(--surface)}
+:root[data-theme="dark"] .table th{background:color-mix(in srgb,var(--primary) 24%,var(--surface));color:var(--text)}
+:root[data-theme="dark"] .table td{border-bottom-color:var(--border);color:var(--text-soft)}
+:root[data-theme="dark"] .table tr:hover td{background:var(--surface-raised)}
+:root[data-theme="dark"] .table tr:nth-child(even) td{background:var(--table-stripe)}
+:root[data-theme="dark"] .table tr:hover td{background:var(--surface-raised)}
+:root[data-theme="dark"] .question,
+:root[data-theme="dark"] .question-select-item,
+:root[data-theme="dark"] .option,
+:root[data-theme="dark"] .question-prompt,
+:root[data-theme="dark"] .result-type-card{background:var(--surface-soft);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .question-prompt{background:linear-gradient(135deg,#1e293b,#172235);box-shadow:none}
+:root[data-theme="dark"] .question-prompt .question-stem,
+:root[data-theme="dark"] .question-select-item .question-body strong{color:var(--text)}
+:root[data-theme="dark"] .question-prompt .question-code,
+:root[data-theme="dark"] pre{background:#080e19;color:#e5edf9}
+:root[data-theme="dark"] code{background:#28364b;color:#c4b5fd}
+:root[data-theme="dark"] .btn-light{background:var(--surface-soft);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .badge{background:#2a3950;color:#d5e3f5}
+:root[data-theme="dark"] .progress{background:#29384b}
+:root[data-theme="dark"] .empty-card,
+:root[data-theme="dark"] .student-empty{background:var(--surface-soft);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .member-row small,
+:root[data-theme="dark"] .student-search-result-person small,
+:root[data-theme="dark"] .student-search-result-class small{color:var(--muted)}
+:root[data-theme="dark"] .student-search-result-class strong{color:var(--text)}
+:root[data-theme="dark"] .account-card,
+:root[data-theme="dark"] .login-box{color:var(--text)}
+
+/* Administrative navigation and workspaces. */
+:root[data-theme="dark"] .site-header .admin-nav{background:#171326;border-color:#3d3153;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+:root[data-theme="dark"] .site-header .admin-nav-label{background:#302342;border-color:#59416e;color:#e9d5ff}
+:root[data-theme="dark"] .site-header .admin-nav-link,
+:root[data-theme="dark"] .site-header .admin-nav-more{background:#211a30;border-color:#453653;color:#e4d9f1!important;box-shadow:0 3px 9px rgba(0,0,0,.18)}
+:root[data-theme="dark"] .site-header .admin-nav-link:hover,
+:root[data-theme="dark"] .site-header .admin-nav-more:hover{background:#322643;border-color:#8260aa;color:#fff!important}
+:root[data-theme="dark"] .site-header .admin-nav-icon{background:#30263e;border-color:#514160;color:#d3c1e5}
+:root[data-theme="dark"] .site-header .admin-nav-link.is-active{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:#a78bfa;color:#fff!important}
+:root[data-theme="dark"] .admin-quick-area,
+:root[data-theme="dark"] .class-toolbar:has(.filter-submit){background:linear-gradient(135deg,#21192e,#2a2039);border-color:var(--border)}
+:root[data-theme="dark"] .admin-quick-heading h2,
+:root[data-theme="dark"] .class-toolbar:has(.filter-submit) h1,
+:root[data-theme="dark"] .bank-panel-head h2{color:var(--text)}
+:root[data-theme="dark"] .bank-section-nav{background:var(--surface-soft);border-color:var(--border)}
+:root[data-theme="dark"] .bank-section-link{color:var(--text-soft)}
+:root[data-theme="dark"] .bank-section-link:hover{background:var(--surface-raised);border-color:var(--border)}
+:root[data-theme="dark"] .bank-list-card .table-wrap{background:var(--surface);border-color:var(--border)}
+:root[data-theme="dark"] .bank-list-card .table thead th{background:#302342;color:#e9d5ff}
+:root[data-theme="dark"] .bank-list-card .table tbody tr:hover{background:var(--surface-raised)}
+:root[data-theme="dark"] .bank-shell.admin-edit-shell>.bank-forms>.card:first-child{background:linear-gradient(135deg,#21192e,#2b2139);border-color:var(--border)}
+:root[data-theme="dark"] .bank-shell.admin-edit-shell>.bank-forms>.card:first-child h2{color:#e9d5ff}
+:root[data-theme="dark"] .bank-shell.admin-edit-shell>.bank-forms>.card:first-child .form-group{background:rgba(255,255,255,.035)}
+
+/* Teacher and student dashboards, reports, filters, and collapsible sidebars. */
+:root[data-theme="dark"] .teacher-dashboard-stats .role-stat-card,
+:root[data-theme="dark"] .teacher-dashboard-stats .role-stat-card:nth-child(4){background:var(--surface)}
+:root[data-theme="dark"] .teacher-dashboard-stats .teacher-stat-icon{background:#2a3a4c;color:#9ddbd0}
+:root[data-theme="dark"] .class-workspace-hint,
+:root[data-theme="dark"] .class-enroll,
+:root[data-theme="dark"] .exam-return-bar{background:var(--surface-soft);border-color:var(--border);color:var(--text-soft)}
+:root[data-theme="dark"] .class-picker-item{color:var(--text)}
+:root[data-theme="dark"] .class-picker-item:hover,
+:root[data-theme="dark"] .class-picker-item.is-active{background:#243650;border-color:#526890;color:#f1f5ff}
+:root[data-theme="dark"] .student-search-results{background:var(--surface-soft);border-color:var(--border)}
+:root[data-theme="dark"] .student-search-prompt{background:#1b3451;color:#dbeafe}
+:root[data-theme="dark"] .student-search-prompt span{color:#c4d4e8}
+:root[data-theme="dark"] .report-sidebar-card,
+:root[data-theme="dark"] .bank-navigation-panel,
+:root[data-theme="dark"] .teacher-dashboard-navigation-panel{background:linear-gradient(145deg,var(--surface),var(--surface-soft));border-color:var(--border)}
+:root[data-theme="dark"] .report-side-nav a,
+:root[data-theme="dark"] .bank-section-link{color:var(--text-soft)}
+:root[data-theme="dark"] .report-side-nav a{background:var(--surface-soft);border-color:var(--border)}
+:root[data-theme="dark"] .report-side-nav a:hover{background:var(--surface-raised)}
+:root[data-theme="dark"] .report-side-nav a.active{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff}
+:root[data-theme="dark"] .sidebar-collapse-toggle{background:var(--surface-soft);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .sidebar-collapse-toggle:hover{background:var(--surface-raised)}
+
+/* Student results, attempt states, and common dialogs. */
+:root[data-theme="dark"] .result-hero,
+:root[data-theme="dark"] .result-summary-grid>.stat,
+:root[data-theme="dark"] .result-summary-grid>.stat:nth-child(2),
+:root[data-theme="dark"] .result-summary-grid>.stat:nth-child(3),
+:root[data-theme="dark"] .result-summary-grid>.stat:nth-child(4),
+:root[data-theme="dark"] .exam-report-summary-grid>.stat,
+:root[data-theme="dark"] .exam-report-summary-grid>.stat:nth-child(2),
+:root[data-theme="dark"] .exam-report-summary-grid>.stat:nth-child(3),
+:root[data-theme="dark"] .exam-report-summary-grid>.stat:nth-child(4){background:var(--surface)}
+:root[data-theme="dark"] .result-hero h1{color:#f0eaff}
+:root[data-theme="dark"] .result-score-ring{background:#302342;border-color:#8b5cf6;color:#f1eaff}
+:root[data-theme="dark"] .result-score-ring span,
+:root[data-theme="dark"] .result-progress-labels{color:var(--muted)}
+:root[data-theme="dark"] .result-progress-labels strong,
+:root[data-theme="dark"] .result-type-card strong{color:var(--text)}
+:root[data-theme="dark"] .result-teacher-comment{background:#1b3451;color:#dbeafe}
+:root[data-theme="dark"] .attempt-status-submitted{background:#3a3020;color:#fcd34d}
+:root[data-theme="dark"] .attempt-status-revoked{background:#3a222b;color:#fda4af}
+:root[data-theme="dark"] .portal-dialog{background:rgba(2,6,23,.72)}
+:root[data-theme="dark"] .portal-dialog-card,
+:root[data-theme="dark"] .question-edit-modal .question-edit-card{background:linear-gradient(145deg,#1b293d,#20283a);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .portal-dialog-card h2,
+:root[data-theme="dark"] .portal-dialog-message{color:var(--text)}
+:root[data-theme="dark"] .portal-dialog-input{background:#111b2b;border-color:#465873;color:var(--text)}
+:root[data-theme="dark"] .portal-dialog-actions [data-dialog-cancel]{background:var(--surface-soft);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .exam-submit-dialog{background:linear-gradient(145deg,#1b293d,#25263a);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .exam-submit-summary{background:#382f24;color:#f8e5b5}
+:root[data-theme="dark"] .exam-submit-icon{background:#3a3020}
+:root[data-theme="dark"] .exam-submit-modal.is-danger .exam-submit-step{background:#3a222b}
+:root[data-theme="dark"] .exam-submit-modal.is-danger .exam-submit-summary{background:#3a222b;color:#fecdd3}
+:root[data-theme="dark"] .exam-submit-timer.is-urgent{background:#3a3020;color:#fcd34d}
+
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:6px 11px;border:1px solid rgba(255,255,255,.48);border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:.78rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.theme-toggle:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
+.theme-toggle:focus-visible{outline:3px solid #fde68a;outline-offset:3px}
+.theme-toggle-icon{display:grid;width:24px;height:24px;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);font-size:1rem}
+@media(max-width:700px){.theme-toggle{min-height:34px;padding:4px 9px;font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Remaining shared filter, form-summary, and analytics surfaces. */
+:root[data-theme="dark"] .exam-filter-card,
+:root[data-theme="dark"] .exam-filter-form,
+:root[data-theme="dark"] .bank-thermometer-stats>div,
+:root[data-theme="dark"] .class-card,
+:root[data-theme="dark"] .student-management-card,
+:root[data-theme="dark"] .feedback-card,
+:root[data-theme="dark"] .result-answer,
+:root[data-theme="dark"] .performance-band{background:var(--surface);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .exam-filter-card{background:linear-gradient(120deg,var(--surface),var(--surface-soft))}
+:root[data-theme="dark"] .exam-filter-form input,
+:root[data-theme="dark"] .exam-filter-form select,
+:root[data-theme="dark"] .import-users-form input[type="file"]{background:#111b2b;border-color:#465873;color:var(--text)}
+:root[data-theme="dark"] .class-card-header,
+:root[data-theme="dark"] .action-link,
+:root[data-theme="dark"] .add-user-form{border-color:var(--border)}
+:root[data-theme="dark"] .add-user-summary{background:linear-gradient(135deg,#163632,#193044);color:#d1fae5}
+:root[data-theme="dark"] .add-user-summary small{color:#aec9c1}
+:root[data-theme="dark"] .add-user-form{background:var(--surface)}
+:root[data-theme="dark"] .student-enroll-form,
+:root[data-theme="dark"] .student-management-card .student-search-results{background:var(--surface-soft)}
+:root[data-theme="dark"] .bank-thermometer-stats>div.thermo-level-medium{background:#3a3020;color:#fcd34d}
+:root[data-theme="dark"] .class-id{background:#2c2740;color:#d8b4fe}
+:root[data-theme="dark"] .exam-chip{background:#1b3a36;color:#99f6e4}
+:root[data-theme="dark"] .option{border-color:var(--border)}
+:root[data-theme="dark"] .performance-band-head{color:var(--text-soft)}
+:root[data-theme="dark"] .question-select-item:hover{background:var(--surface-raised);border-color:#526890}
+:root[data-theme="dark"] .result-answer.correct{background:#172f28}
+:root[data-theme="dark"] .result-answer.wrong{background:#382129}
+:root[data-theme="dark"] .result-answer.pending{background:#382e1c}
