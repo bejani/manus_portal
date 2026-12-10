@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/pagination.php';
 require_role('teacher');
 
 $teacherId = (int) current_user()['id'];
@@ -108,27 +109,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('teacher/students.php?class_id=' . $classId);
 }
 
-$availableStudents = [];
 $members = [];
+$memberPagination = pagination_state(1, 20, 0, [20, 50], 20);
+$memberPaginationBase = 'teacher/students.php?' . http_build_query(['class_id' => $selectedClassId, 'members_page_size' => 20]);
 if ($selectedClassId > 0) {
-    $availableStmt = $pdo->prepare(
-        "SELECT u.id, u.full_name, u.mobile
-         FROM users u
-         WHERE u.role = 'student' AND u.is_active = 1
-           AND NOT EXISTS (
-               SELECT 1 FROM class_students cs
-               WHERE cs.class_id = ? AND cs.student_id = u.id
-           )
-         ORDER BY u.full_name"
-    );
-    $availableStmt->execute([$selectedClassId]);
-    $availableStudents = $availableStmt->fetchAll();
+    $memberCountStmt = $pdo->prepare("SELECT COUNT(*) FROM class_students cs JOIN users u ON u.id = cs.student_id WHERE cs.class_id = ? AND u.role = 'student'");
+    $memberCountStmt->execute([$selectedClassId]);
+    $memberTotal = (int) $memberCountStmt->fetchColumn();
+    $memberPagination = pagination_state(get_int('members_page'), get_int('members_page_size') ?: 20, $memberTotal, [20, 50], 20);
+    $memberPaginationBase = 'teacher/students.php?' . http_build_query(['class_id' => $selectedClassId, 'members_page_size' => $memberPagination['page_size']]);
 
     $membersStmt = $pdo->prepare(
         "SELECT u.id, u.full_name, u.mobile
          FROM class_students cs JOIN users u ON u.id = cs.student_id
          WHERE cs.class_id = ? AND u.role = 'student'
-         ORDER BY u.full_name"
+         ORDER BY u.full_name, u.id
+         LIMIT " . (int) $memberPagination['page_size'] . ' OFFSET ' . (int) $memberPagination['offset']
     );
     $membersStmt->execute([$selectedClassId]);
     $members = $membersStmt->fetchAll();
@@ -164,83 +160,105 @@ require __DIR__ . '/../partials/header.php';
         </section>
         <section class="card student-management-card">
             <span class="eyebrow">حساب موجود</span><h2>افزودن دانش‌آموز</h2>
-            <?php if (!$availableStudents): ?>
-                <p class="muted">دانش‌آموز فعالی برای افزودن به این کلاس پیدا نشد؛ ممکن است همهٔ دانش‌آموزان فعال از قبل عضو کلاس باشند.</p>
-            <?php else: ?>
-                <div class="class-enroll">
-                    <form method="post" class="student-picker-enroll-form">
-                        <?=csrf_field()?>
-                        <input type="hidden" name="action" value="enroll_existing">
-                        <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
-                        <label class="student-picker-label" for="student-search-<?=$selectedClassId?>">جستجوی دانش‌آموز</label>
-                        <input id="student-search-<?=$selectedClassId?>" class="student-picker-search" type="search" placeholder="نام، نام خانوادگی یا موبایل..." data-student-filter="<?=$selectedClassId?>" autocomplete="off">
-                        <select name="student_id" required class="student-picker-select" data-student-select="<?=$selectedClassId?>" aria-label="دانش‌آموز انتخاب‌شده">
-                            <option value="">ابتدا از پیشنهادهای جستجو یک دانش‌آموز انتخاب کنید</option>
-                            <?php foreach ($availableStudents as $student): ?>
-                                <option value="<?=$student['id']?>" data-student-text="<?=e(mb_strtolower($student['full_name'].' '.$student['mobile'], 'UTF-8'))?>"><?=e($student['full_name'])?> — <?=e($student['mobile'])?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <div class="student-picker-results" data-student-results="<?=$selectedClassId?>" role="listbox" aria-label="پیشنهادهای دانش‌آموزان"></div>
-                        <small class="student-picker-hint" data-student-hint="<?=$selectedClassId?>" aria-live="polite">برای یافتن دانش‌آموز، نام یا شمارهٔ موبایل را تایپ کنید.</small>
-                        <button class="btn btn-success">افزودن به این کلاس</button>
-                    </form>
-                </div>
-            <?php endif; ?>
+            <p class="muted">برای یافتن حساب فعالِ عضو‌نشده، دست‌کم دو نویسه از نام یا شمارهٔ موبایل را وارد کنید.</p>
+            <div class="class-enroll">
+                <form method="post" class="student-picker-enroll-form">
+                    <?=csrf_field()?>
+                    <input type="hidden" name="action" value="enroll_existing">
+                    <input type="hidden" name="class_id" value="<?=$selectedClassId?>">
+                    <input type="hidden" name="student_id" data-student-select="<?=$selectedClassId?>">
+                    <label class="student-picker-label" for="student-search-<?=$selectedClassId?>">جستجوی دانش‌آموز</label>
+                    <input id="student-search-<?=$selectedClassId?>" class="student-picker-search" type="search" placeholder="نام، نام خانوادگی یا موبایل..." data-student-filter="<?=$selectedClassId?>" data-search-url="<?=e(url('teacher/student_search.php'))?>" autocomplete="off">
+                    <div class="student-picker-results" data-student-results="<?=$selectedClassId?>" role="listbox" aria-label="پیشنهادهای دانش‌آموزان"></div>
+                    <small class="student-picker-hint" data-student-hint="<?=$selectedClassId?>" aria-live="polite">برای یافتن دانش‌آموز، نام یا شمارهٔ موبایل را تایپ کنید.</small>
+                    <button class="btn btn-success">افزودن به این کلاس</button>
+                </form>
+            </div>
         </section>
     </div>
     <section class="card student-members-card">
-        <div class="section-heading"><div><span class="eyebrow">فهرست کلاس</span><h2>اعضای کلاس <span class="badge"><?=number_format(count($members))?></span></h2></div></div>
-        <?php if ($members): ?><div class="table-wrap"><table class="table"><thead><tr><?php if (count($members) > 10): ?><th>ردیف</th><?php endif; ?><th>نام دانش‌آموز</th><th>موبایل</th></tr></thead><tbody>
-            <?php foreach ($members as $index => $member): ?><tr id="teacher-student-<?=$member['id']?>"><?php if (count($members) > 10): ?><td><?=number_format($index + 1)?></td><?php endif; ?><td><?=e($member['full_name'])?></td><td><?=e($member['mobile'])?></td></tr><?php endforeach; ?>
-        </tbody></table></div><?php else: ?><div class="empty-card"><h3>هنوز دانش‌آموزی به این کلاس افزوده نشده است</h3><p class="muted">از یکی از فرم‌های بالا استفاده کنید.</p></div><?php endif; ?>
+        <div class="section-heading"><div><span class="eyebrow">فهرست کلاس</span><h2>اعضای کلاس <span class="badge"><?=number_format($memberPagination['total_rows'])?></span></h2></div></div>
+        <form method="get" class="search-form" style="margin-bottom:16px"><input type="hidden" name="class_id" value="<?=$selectedClassId?>"><label>تعداد در هر صفحه <select name="members_page_size"><?php foreach ([20, 50] as $size): ?><option value="<?=$size?>" <?=$memberPagination['page_size'] === $size ? 'selected' : ''?>><?=number_format($size)?></option><?php endforeach; ?></select></label><button class="btn btn-light">اعمال</button></form>
+        <?php if ($members): ?><div class="table-wrap"><table class="table"><thead><tr><th>ردیف</th><th>نام دانش‌آموز</th><th>موبایل</th></tr></thead><tbody>
+            <?php foreach ($members as $index => $member): ?><tr id="teacher-student-<?=$member['id']?>"><td><?=number_format($memberPagination['offset'] + $index + 1)?></td><td><?=e($member['full_name'])?></td><td><?=e($member['mobile'])?></td></tr><?php endforeach; ?>
+        </tbody></table></div><?php if ($memberPagination['total_pages'] > 1): ?><nav class="pagination" aria-label="صفحه‌بندی اعضای کلاس"><span class="muted">نمایش <?=number_format($memberPagination['from'])?> تا <?=number_format($memberPagination['to'])?> از <?=number_format($memberPagination['total_rows'])?> دانش‌آموز</span><div class="pagination-links"><?php if ($memberPagination['page'] > 1): ?><a class="btn btn-light btn-sm" href="<?=e(url($memberPaginationBase . '&members_page=' . ($memberPagination['page'] - 1)))?>">قبلی</a><?php endif; ?><?php for ($pg = max(1, $memberPagination['page'] - 2); $pg <= min($memberPagination['total_pages'], $memberPagination['page'] + 2); $pg++): ?><a class="btn btn-sm <?=$pg === $memberPagination['page'] ? 'btn-primary' : 'btn-light'?>" href="<?=e(url($memberPaginationBase . '&members_page=' . $pg))?>"<?=$pg === $memberPagination['page'] ? ' aria-current="page"' : ''?>><?=number_format($pg)?></a><?php endfor; ?><?php if ($memberPagination['page'] < $memberPagination['total_pages']): ?><a class="btn btn-light btn-sm" href="<?=e(url($memberPaginationBase . '&members_page=' . ($memberPagination['page'] + 1)))?>">بعدی</a><?php endif; ?></div></nav><?php endif; ?><?php else: ?><div class="empty-card"><h3>هنوز دانش‌آموزی به این کلاس افزوده نشده است</h3><p class="muted">از یکی از فرم‌های بالا استفاده کنید.</p></div><?php endif; ?>
     </section>
 <?php endif; ?>
 <script>
 document.querySelectorAll('[data-student-filter]').forEach(function (input) {
+    var classId = input.getAttribute('data-student-filter');
+    var select = document.querySelector('[data-student-select="' + classId + '"]');
+    var results = document.querySelector('[data-student-results="' + classId + '"]');
+    var hint = document.querySelector('[data-student-hint="' + classId + '"]');
+    var timer = null;
+    var requestNumber = 0;
+    if (!select || !results) return;
+
+    var form = input.closest('form');
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            if (!select.value) {
+                event.preventDefault();
+                if (hint) hint.textContent = 'پیش از افزودن، یک دانش‌آموز را از پیشنهادهای جست‌وجو انتخاب کنید.';
+                input.focus();
+            }
+        });
+    }
+
     input.addEventListener('input', function () {
-        var key = (this.value || '').trim().toLocaleLowerCase();
-        var id = this.getAttribute('data-student-filter');
-        var select = document.querySelector('[data-student-select="' + id + '"]');
-        var results = document.querySelector('[data-student-results="' + id + '"]');
-        var hint = document.querySelector('[data-student-hint="' + id + '"]');
-        if (!select || !results) return;
-        results.innerHTML = '';
+        var query = (input.value || '').trim();
+        var currentRequest = ++requestNumber;
+        window.clearTimeout(timer);
         select.value = '';
-        if (!key) {
-            if (hint) hint.textContent = 'نام یا شمارهٔ موبایل را تایپ کنید تا پیشنهادها نمایش داده شوند.';
+        results.innerHTML = '';
+        if (query.length < 2) {
+            if (hint) hint.textContent = 'برای جست‌وجو دست‌کم دو نویسه وارد کنید.';
             return;
         }
-        var matches = [];
-        Array.prototype.forEach.call(select.options, function (option, index) {
-            if (index === 0) return;
-            var text = (option.getAttribute('data-student-text') || '').toLocaleLowerCase();
-            if (text.indexOf(key) !== -1) matches.push(option);
-        });
-        matches.slice(0, 20).forEach(function (option) {
-            var button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'student-picker-result';
-            button.setAttribute('role', 'option');
-            var parts = option.textContent.split(' — ');
-            var name = document.createElement('strong');
-            var phone = document.createElement('small');
-            name.textContent = parts[0] || '';
-            phone.textContent = parts[1] || 'شماره موبایل ثبت نشده';
-            button.appendChild(name);
-            button.appendChild(phone);
-            button.addEventListener('click', function () {
-                select.value = option.value;
-                input.value = option.textContent;
-                results.innerHTML = '';
-                if (hint) hint.textContent = 'انتخاب شد: ' + option.textContent + ' — اکنون روی «افزودن به این کلاس» بزنید.';
-            });
-            results.appendChild(button);
-        });
-        if (hint) {
-            hint.textContent = matches.length
-                ? matches.length + ' دانش‌آموز پیدا شد؛ از پیشنهادها انتخاب کنید.'
-                : 'دانش‌آموزی با این مشخصات پیدا نشد.';
-        }
+        if (hint) hint.textContent = 'در حال جست‌وجو…';
+        timer = window.setTimeout(function () {
+            var url = new URL(input.getAttribute('data-search-url'), window.location.href);
+            url.searchParams.set('class_id', classId);
+            url.searchParams.set('q', query);
+            fetch(url.toString(), {headers: {'Accept': 'application/json'}})
+                .then(function (response) {
+                    if (!response.ok) throw new Error('search_failed');
+                    return response.json();
+                })
+                .then(function (payload) {
+                    if (currentRequest !== requestNumber) return;
+                    results.innerHTML = '';
+                    (payload.items || []).forEach(function (student) {
+                        var button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'student-picker-result';
+                        button.setAttribute('role', 'option');
+                        var name = document.createElement('strong');
+                        var phone = document.createElement('small');
+                        name.textContent = student.full_name || '';
+                        phone.textContent = student.mobile || 'شماره موبایل ثبت نشده';
+                        button.appendChild(name);
+                        button.appendChild(phone);
+                        button.addEventListener('click', function () {
+                            select.value = String(student.id);
+                            input.value = (student.full_name || '') + (student.mobile ? ' — ' + student.mobile : '');
+                            results.innerHTML = '';
+                            if (hint) hint.textContent = 'انتخاب شد؛ اکنون روی «افزودن به این کلاس» بزنید.';
+                        });
+                        results.appendChild(button);
+                    });
+                    if (hint) {
+                        if ((payload.items || []).length) {
+                            hint.textContent = payload.has_more ? 'بیش از ۲۰ نتیجه پیدا شد؛ دقیق‌تر جست‌وجو کنید.' : payload.items.length + ' دانش‌آموز پیدا شد؛ از پیشنهادها انتخاب کنید.';
+                        } else {
+                            hint.textContent = payload.message || 'دانش‌آموزی با این مشخصات پیدا نشد.';
+                        }
+                    }
+                })
+                .catch(function () {
+                    if (currentRequest === requestNumber && hint) hint.textContent = 'جست‌وجو انجام نشد؛ دوباره تلاش کنید.';
+                });
+        }, 250);
     });
 });
 </script>
