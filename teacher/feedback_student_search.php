@@ -26,9 +26,9 @@ if ($classId < 1) {
 
 $permissionSql = $isAdmin
     ? 'SELECT COUNT(*) FROM classes WHERE id=?'
-    : 'SELECT COUNT(*) FROM classes c WHERE c.id=? AND EXISTS (SELECT 1 FROM teacher_classes tc WHERE tc.class_id=c.id AND tc.teacher_id=?)';
+    : 'SELECT COUNT(*) FROM classes c WHERE c.id=? AND (EXISTS (SELECT 1 FROM teacher_classes tc WHERE tc.class_id=c.id AND tc.teacher_id=?) OR EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.class_id=c.id AND cs.teacher_id=?))';
 $permission = db()->prepare($permissionSql);
-$permission->execute($isAdmin ? [$classId] : [$classId, $userId]);
+$permission->execute($isAdmin ? [$classId] : [$classId, $userId, $userId]);
 if ((int) $permission->fetchColumn() < 1) {
     $deny(403, 'دسترسی به این کلاس مجاز نیست.');
 }

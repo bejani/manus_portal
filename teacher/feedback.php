@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('error','اولویت بازخورد معتبر نیست.');
     } else {
         $permission = $isAdmin ? true : false;
-        if (!$isAdmin) { $p = db()->prepare('SELECT COUNT(*) FROM teacher_classes WHERE teacher_id=? AND class_id=?'); $p->execute([$uid,$classId]); $permission = (int)$p->fetchColumn() > 0; }
+        if (!$isAdmin) { $p = db()->prepare('SELECT COUNT(*) FROM classes c WHERE c.id=? AND (EXISTS (SELECT 1 FROM teacher_classes tc WHERE tc.class_id=c.id AND tc.teacher_id=?) OR EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.class_id=c.id AND cs.teacher_id=?))'); $p->execute([$classId,$uid,$uid]); $permission = (int)$p->fetchColumn() > 0; }
         $member = db()->prepare('SELECT COUNT(*) FROM class_students WHERE class_id=? AND student_id=?'); $member->execute([$classId,$studentId]);
         if (!$permission || (int)$member->fetchColumn() !== 1) {
             flash('error','شما مجوز ثبت بازخورد برای این دانش‌آموز را ندارید.');
@@ -32,9 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('teacher/feedback.php');
 }
 if ($isAdmin) $classes = db()->query('SELECT id,title FROM classes ORDER BY title')->fetchAll();
-else { $s = db()->prepare('SELECT c.id,c.title FROM classes c JOIN teacher_classes tc ON tc.class_id=c.id WHERE tc.teacher_id=? ORDER BY c.title'); $s->execute([$uid]); $classes = $s->fetchAll(); }
-$recentStmt = $isAdmin ? db()->query('SELECT f.*,u.full_name student_name,a.full_name author_name,c.title class_title FROM feedback_notes f JOIN users u ON u.id=f.student_id JOIN users a ON a.id=f.author_id LEFT JOIN classes c ON c.id=f.class_id ORDER BY f.id DESC LIMIT 30') : db()->prepare('SELECT f.*,u.full_name student_name,a.full_name author_name,c.title class_title FROM feedback_notes f JOIN users u ON u.id=f.student_id JOIN users a ON a.id=f.author_id LEFT JOIN classes c ON c.id=f.class_id WHERE f.author_id=? OR EXISTS (SELECT 1 FROM teacher_classes tc WHERE tc.class_id=f.class_id AND tc.teacher_id=?) ORDER BY f.id DESC LIMIT 30');
-if (!$isAdmin) { $recentStmt->execute([$uid,$uid]); } $notes = $recentStmt->fetchAll();
+else { $s = db()->prepare('SELECT c.id,c.title FROM classes c WHERE EXISTS (SELECT 1 FROM teacher_classes tc WHERE tc.class_id=c.id AND tc.teacher_id=?) OR EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.class_id=c.id AND cs.teacher_id=?) ORDER BY c.title'); $s->execute([$uid,$uid]); $classes = $s->fetchAll(); }
+$recentStmt = $isAdmin ? db()->query('SELECT f.*,u.full_name student_name,a.full_name author_name,c.title class_title FROM feedback_notes f JOIN users u ON u.id=f.student_id JOIN users a ON a.id=f.author_id LEFT JOIN classes c ON c.id=f.class_id ORDER BY f.id DESC LIMIT 30') : db()->prepare('SELECT f.*,u.full_name student_name,a.full_name author_name,c.title class_title FROM feedback_notes f JOIN users u ON u.id=f.student_id JOIN users a ON a.id=f.author_id LEFT JOIN classes c ON c.id=f.class_id WHERE f.author_id=? OR EXISTS (SELECT 1 FROM teacher_classes tc WHERE tc.class_id=f.class_id AND tc.teacher_id=?) OR EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.class_id=f.class_id AND cs.teacher_id=?) ORDER BY f.id DESC LIMIT 30');
+if (!$isAdmin) { $recentStmt->execute([$uid,$uid,$uid]); } $notes = $recentStmt->fetchAll();
 $title='ثبت بازخورد آموزشی'; require __DIR__ . '/../partials/header.php';
 ?>
 <div class="card class-toolbar"><div><span class="eyebrow">پشتیبانی آموزشی</span><h1>ثبت بازخورد دانش‌آموز</h1><p class="muted">برای دانش‌آموزانی که نیازمند مرور یا برنامهٔ تقویتی هستند، یادداشت آموزشی ثبت کنید.</p></div><a class="btn btn-light" href="<?= e(url('teacher/index.php')) ?>">بازگشت</a></div>
