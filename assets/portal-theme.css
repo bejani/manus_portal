@@ -324,3 +324,34 @@ tr[id^="teacher-student-"]{scroll-margin-top:110px}
 .site-header .admin-nav-link.is-active .attention-nav-badge{border-color:rgba(255,255,255,.4);background:#fff;color:#9a3412}
 :root[data-theme="dark"] .site-header .admin-nav-link:not(.is-active) .attention-nav-badge{border-color:#9a3412;background:#7c2d12;color:#ffedd5}
 :root[data-theme="dark"] .site-header .admin-nav-link.is-active .attention-nav-badge{background:#fff7ed;color:#9a3412}
+
+/* Compact administrator header and overflow navigation. */
+.header-account-menu{position:relative;flex:0 0 auto}
+.header-account-menu>summary{display:flex;max-width:190px;min-height:38px;align-items:center;gap:7px;padding:5px 10px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;list-style:none}
+.header-account-menu>summary::-webkit-details-marker,.admin-nav-more-menu>summary::-webkit-details-marker{display:none}
+.header-account-menu>summary:after{content:'⌄';opacity:.8;font-size:.75rem}
+.header-account-menu .header-account-name{overflow:hidden;max-width:115px;padding:0;border:0;border-radius:0;background:none;text-overflow:ellipsis;white-space:nowrap;font-size:.77rem;font-weight:800}
+.header-account-menu .header-account-role{flex:0 0 auto;padding:2px 6px;border:0;border-radius:999px;background:rgba(255,255,255,.17);font-size:.65rem;font-weight:700}
+.header-account-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:100;display:grid;min-width:178px;gap:4px;padding:7px;border:1px solid var(--border);border-radius:13px;background:var(--surface);box-shadow:0 14px 35px rgba(15,23,42,.22)}
+.header-account-panel a{display:block;padding:9px 11px;border-radius:8px;color:var(--text);font-size:.78rem;font-weight:700;text-decoration:none}
+.header-account-panel a:hover{background:var(--surface-soft)}
+.header-account-panel .header-account-logout{color:#b91c1c}
+.admin-nav-more-menu{position:relative;flex:0 0 auto}
+.site-header .admin-nav-inner{overflow:visible}
+.site-header .admin-nav-more-menu>summary{cursor:pointer;list-style:none}
+.site-header .admin-nav-more-menu>summary.is-active{border-color:#6d28d9;background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff!important}
+.admin-nav-more-chevron{font-size:.8rem;opacity:.7;transition:transform .16s ease}
+.admin-nav-more-menu[open] .admin-nav-more-chevron{transform:rotate(180deg)}
+.admin-nav-more-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:90;display:grid;width:max-content;min-width:225px;gap:4px;padding:7px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:0 16px 38px rgba(15,23,42,.2)}
+.admin-nav-more-item{display:flex;min-height:42px;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;color:#334155;text-decoration:none;font-size:.79rem;font-weight:800}
+.admin-nav-more-item:hover,.admin-nav-more-item.is-active{background:#f5f3ff;color:#5b21b6}
+.admin-nav-more-item .admin-nav-icon{width:26px;height:26px;border:1px solid #e2e8f0;background:#f8fafc;color:#64748b}
+.admin-nav-more-item .attention-nav-badge{margin-inline-start:auto}
+:root[data-theme="dark"] .header-account-menu>summary{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .header-account-panel{border-color:var(--border);background:var(--surface);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .header-account-panel .header-account-logout{color:#fca5a5}
+:root[data-theme="dark"] .admin-nav-more-panel{border-color:#453653;background:#211a30;box-shadow:0 16px 40px rgba(0,0,0,.42)}
+:root[data-theme="dark"] .admin-nav-more-item{color:#e4d9f1}
+:root[data-theme="dark"] .admin-nav-more-item:hover,:root[data-theme="dark"] .admin-nav-more-item.is-active{background:#322643;color:#fff}
+:root[data-theme="dark"] .admin-nav-more-item .admin-nav-icon{border-color:#514160;background:#30263e;color:#d3c1e5}
+@media(max-width:760px){.site-header .admin-nav-inner{overflow:visible}.site-header .admin-nav-links{width:100%;overflow:visible;flex-wrap:wrap;justify-content:flex-start;gap:6px}.site-header .admin-nav-more-menu{display:block}.site-header .admin-nav-more{display:inline-flex}.admin-nav-more-panel{top:calc(100% + 5px)}.header-account-menu>summary{max-width:155px}.header-account-menu .header-account-name{max-width:82px}}
