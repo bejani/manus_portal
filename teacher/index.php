@@ -104,6 +104,10 @@ require __DIR__ . '/../partials/header.php';
     <div class="role-stat-card teacher-stat-questions"><span class="teacher-stat-icon" aria-hidden="true"></span><span class="teacher-stat-label">پرسش‌ها</span><strong><?=number_format($questionCount)?></strong><small>مجموع پرسش‌ها</small></div>
     <div class="role-stat-card teacher-stat-attempts"><span class="teacher-stat-icon" aria-hidden="true"></span><span class="teacher-stat-label">پاسخ‌ها</span><strong><?=number_format($attemptCount)?></strong><small>تلاش‌های ثبت‌شده</small></div>
 </div>
+<section class="teacher-attention-entry" aria-label="مرکز نیازمند اقدام">
+    <div><span class="eyebrow">پیگیری کارهای مهم</span><strong>پاسخ‌های منتظر بررسی و آزمون‌های نزدیک به شروع را یک‌جا ببینید.</strong></div>
+    <a class="btn btn-primary" href="<?=e(url('attention.php'))?>">بازکردن مرکز نیازمند اقدام</a>
+</section>
 <div class="teacher-dashboard-workspace">
     <aside class="teacher-dashboard-sidebar" aria-label="منوی داشبورد همکار">
         <section class="bank-navigation-panel teacher-dashboard-navigation-panel" aria-label="بخش‌های داشبورد">

@@ -85,7 +85,9 @@ if (!in_array($reviewFilter, ['all', 'pending', 'reviewed'], true)) $reviewFilte
 $pageSize = get_int('page_size');
 if (!in_array($pageSize, [10, 20, 50], true)) $pageSize = 20;
 $requestedPage = max(1, get_int('page'));
-$filterSql = $reviewFilter === 'pending' ? ' AND a.awarded_score IS NULL' : ($reviewFilter === 'reviewed' ? ' AND a.awarded_score IS NOT NULL' : '');
+$filterSql = $reviewFilter === 'pending'
+    ? " AND a.awarded_score IS NULL AND a.answer_text IS NOT NULL AND TRIM(a.answer_text)<>'' AND at.status IN ('submitted','reviewed') AND at.revoked_at IS NULL"
+    : ($reviewFilter === 'reviewed' ? ' AND a.awarded_score IS NOT NULL' : '');
 $baseFrom = ' FROM answers a JOIN attempts at ON at.id=a.attempt_id JOIN questions q ON q.id=a.question_id JOIN users u ON u.id=at.student_id WHERE at.exam_id=? AND q.question_type="short"' . $filterSql;
 $countStmt = db()->prepare('SELECT COUNT(*)' . $baseFrom);
 $countStmt->execute([$examId]);

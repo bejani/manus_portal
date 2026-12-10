@@ -10,12 +10,14 @@ $adminNav = [
     ['admin/exams.php', '✎', 'آزمون‌ها'],
     ['admin/question_bank.php', '?', 'بانک سؤال'],
     ['admin/analytics.php', '▥', 'گزارش‌ها'],
+    ['attention.php', '⚑', 'نیازمند اقدام'],
 ];
 $teacherNav = [
     ['teacher/index.php', '⌂', 'داشبورد', ['index.php']],
     ['teacher/question_bank.php', '▤', 'بانک سؤال', ['question_bank.php', 'import_questions.php']],
     ['teacher/exams.php', '✎', 'آزمون‌ها', ['exams.php', 'attempts.php', 'results.php', 'exam_report.php', 'exam_report_export.php', 'exam_scores_export.php', 'exam_questions_export.php', 'preview_exam.php', 'grade.php', 'review_short_answers.php']],
     ['teacher/students.php', '♙', 'دانش‌آموزان', ['students.php', 'feedback.php']],
+    ['attention.php', '⚑', 'نیازمند اقدام', ['attention.php']],
     ['teacher/account.php', '⚙', 'حساب کاربری', ['account.php']],
 ];
 ?>
