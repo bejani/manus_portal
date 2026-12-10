@@ -191,7 +191,7 @@ require __DIR__ . '/../partials/header.php';
     <section class="card student-members-card">
         <div class="section-heading"><div><span class="eyebrow">فهرست کلاس</span><h2>اعضای کلاس <span class="badge"><?=number_format(count($members))?></span></h2></div></div>
         <?php if ($members): ?><div class="table-wrap"><table class="table"><thead><tr><?php if (count($members) > 10): ?><th>ردیف</th><?php endif; ?><th>نام دانش‌آموز</th><th>موبایل</th></tr></thead><tbody>
-            <?php foreach ($members as $index => $member): ?><tr><?php if (count($members) > 10): ?><td><?=number_format($index + 1)?></td><?php endif; ?><td><?=e($member['full_name'])?></td><td><?=e($member['mobile'])?></td></tr><?php endforeach; ?>
+            <?php foreach ($members as $index => $member): ?><tr id="teacher-student-<?=$member['id']?>"><?php if (count($members) > 10): ?><td><?=number_format($index + 1)?></td><?php endif; ?><td><?=e($member['full_name'])?></td><td><?=e($member['mobile'])?></td></tr><?php endforeach; ?>
         </tbody></table></div><?php else: ?><div class="empty-card"><h3>هنوز دانش‌آموزی به این کلاس افزوده نشده است</h3><p class="muted">از یکی از فرم‌های بالا استفاده کنید.</p></div><?php endif; ?>
     </section>
 <?php endif; ?>

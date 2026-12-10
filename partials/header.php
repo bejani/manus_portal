@@ -35,6 +35,15 @@ $teacherNav = [
         <a class="brand" href="<?= e(url('index.php')) ?>"><?= e($brandText ?? $config['app']['name']) ?></a>
         <?php if ($u = current_user()): ?>
             <div class="user-menu">
+                <form class="global-search" action="<?= e(url('search.php')) ?>" method="get" role="search" data-global-search>
+                    <label class="visually-hidden" for="portal-global-search">جست‌وجو در سامانه</label>
+                    <div class="global-search-field">
+                        <span class="global-search-icon" aria-hidden="true">⌕</span>
+                        <input id="portal-global-search" type="search" name="q" value="<?= $currentPage === 'search.php' ? e((string) ($_GET['q'] ?? '')) : '' ?>" placeholder="جست‌وجو در سامانه..." autocomplete="off" aria-autocomplete="list" aria-controls="portal-search-suggestions" aria-expanded="false" data-search-input>
+                        <button type="submit" aria-label="جست‌وجو">جست‌وجو</button>
+                        <div id="portal-search-suggestions" class="global-search-suggestions" role="listbox" aria-label="پیشنهادهای جست‌وجو" data-search-suggestions hidden></div>
+                    </div>
+                </form>
                 <?php if (in_array(($u['role'] ?? ''), ['admin', 'teacher', 'student'], true)): ?>
                     <button class="theme-toggle" type="button" data-theme-toggle aria-label="فعال‌سازی حالت تاریک" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span><span data-theme-label>حالت تیره</span></button>
                 <?php endif; ?>

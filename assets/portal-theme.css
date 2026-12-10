@@ -220,3 +220,54 @@
 :root[data-theme="dark"] .result-answer.correct{background:#172f28}
 :root[data-theme="dark"] .result-answer.wrong{background:#382129}
 :root[data-theme="dark"] .result-answer.pending{background:#382e1c}
+
+
+/* Global search control and grouped results. */
+.global-search{position:relative;z-index:25;flex:1 1 260px;width:min(340px,36vw);max-width:360px;margin:0}
+.global-search-field{position:relative;display:flex;align-items:center;gap:7px;min-height:40px;padding:3px 4px 3px 8px;border:1px solid rgba(255,255,255,.5);border-radius:13px;background:rgba(255,255,255,.96);box-shadow:0 4px 12px rgba(15,23,42,.09)}
+.global-search-icon{flex:0 0 auto;color:#64748b;font-size:1.4rem;line-height:1}
+.global-search-field input{min-width:0;height:34px;margin:0;padding:4px 3px;border:0!important;background:transparent!important;color:#172033!important;box-shadow:none!important;font-size:.8rem}
+.global-search-field input::placeholder{color:#64748b}
+.global-search-field>button{flex:0 0 auto;min-height:32px;padding:4px 10px;border:0;border-radius:9px;background:var(--primary);color:#fff;font:inherit;font-size:.73rem;font-weight:800;cursor:pointer}
+.global-search-field>button:hover{filter:brightness(1.08)}
+.global-search-suggestions{position:absolute;top:calc(100% + 9px);right:0;left:0;z-index:60;max-height:min(68vh,520px);overflow:auto;padding:8px;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--text);box-shadow:0 18px 48px rgba(15,23,42,.24);text-align:right}
+.global-search-suggestions[hidden]{display:none!important}
+.global-search-suggestion-count,.global-search-suggestion-footer{padding:7px 9px;color:var(--muted);font-size:.73rem}
+.global-search-suggestion-group{padding:5px 0;border-top:1px solid var(--border)}
+.global-search-suggestion-group h3{margin:3px 9px 5px;color:var(--primary-dark);font-size:.75rem}
+.global-search-suggestion-item{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:9px;color:var(--text);text-decoration:none}
+.global-search-suggestion-item:hover,.global-search-suggestion-item:focus-visible{outline:0;background:var(--surface-soft);color:var(--text)}
+.global-search-suggestion-item strong{overflow:hidden;font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+.global-search-suggestion-item small{overflow:hidden;color:var(--muted);font-size:.69rem;text-overflow:ellipsis;white-space:nowrap}
+.global-search-suggestion-message{padding:17px 10px;color:var(--muted);font-size:.8rem;text-align:center}
+.global-search-suggestion-footer{border-top:1px solid var(--border);text-align:center}
+.global-search-hero{margin-bottom:20px;padding:24px 28px;border-radius:20px;background:linear-gradient(120deg,var(--primary-dark),var(--primary),var(--accent));color:#fff;box-shadow:0 14px 32px rgba(15,23,42,.16)}
+.global-search-hero h1{margin:4px 0 5px;color:#fff;font-size:clamp(1.5rem,3vw,2.1rem)}
+.global-search-hero p{margin:0;color:rgba(255,255,255,.86)}
+.global-search-group{margin:18px 0 24px}
+.global-search-group-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+.global-search-group-heading h2{margin:0;color:var(--primary-dark);font-size:1.05rem}
+.global-search-group-heading>span{padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary-dark);font-size:.72rem;font-weight:800}
+.global-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.global-search-result{display:flex;min-width:0;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);text-decoration:none;box-shadow:0 4px 13px rgba(15,23,42,.045);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.global-search-result:hover,.global-search-result:focus-visible{transform:translateY(-1px);border-color:var(--primary);outline:0;box-shadow:0 8px 20px rgba(15,23,42,.1)}
+.global-search-result-icon{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary);font-weight:900}
+.global-search-result-copy{display:flex;min-width:0;flex:1;flex-direction:column}
+.global-search-result-copy strong,.global-search-result-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.global-search-result-copy strong{font-size:.85rem}
+.global-search-result-copy small{color:var(--muted);font-size:.73rem}
+.global-search-result-arrow{color:var(--muted)}
+.global-search-empty{padding:34px;text-align:center}
+.global-search-empty-icon{display:grid;width:56px;height:56px;margin:0 auto 12px;place-items:center;border-radius:18px;background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary);font-size:1.8rem}
+.global-search-empty h2{margin:5px 0;font-size:1.1rem}
+.global-search-empty p{margin:0}
+:root[data-theme="dark"] .global-search-field{border-color:#64748b;background:#132035;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+:root[data-theme="dark"] .global-search-field input{color:var(--text)!important}
+:root[data-theme="dark"] .global-search-field input::placeholder{color:#aab9cd}
+:root[data-theme="dark"] .global-search-suggestions{border-color:var(--border);background:var(--surface);box-shadow:0 20px 50px rgba(0,0,0,.48)}
+:root[data-theme="dark"] .global-search-suggestion-group h3,
+:root[data-theme="dark"] .global-search-group-heading h2{color:var(--text)}
+:root[data-theme="dark"] .global-search-result{background:var(--surface);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .global-search-group-heading>span{background:var(--surface-soft);color:var(--text-soft)}
+tr[id^="teacher-student-"]{scroll-margin-top:110px}
+@media(max-width:760px){.global-search{order:3;flex:1 1 100%;width:100%;max-width:none}.global-search-field{min-height:38px}.global-search-suggestions{max-height:60vh}.global-search-results{grid-template-columns:1fr}.global-search-hero{padding:20px}.global-search-group-heading h2{font-size:.98rem}}

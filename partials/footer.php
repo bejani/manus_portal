@@ -16,4 +16,5 @@
     </div>
 </dialog>
 <script src="<?= e(url('assets/portal-ui.js').'?v='.(string)filemtime(__DIR__.'/../assets/portal-ui.js')) ?>" defer></script>
+<script src="<?= e(url('assets/portal-global-search.js').'?v='.(string)filemtime(__DIR__.'/../assets/portal-global-search.js')) ?>" defer></script>
 </body></html>
