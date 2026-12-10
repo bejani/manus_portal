@@ -319,3 +319,8 @@ tr[id^="teacher-student-"]{scroll-margin-top:110px}
 :root[data-theme="dark"] .teacher-attention-entry{border-color:#28645e;background:linear-gradient(120deg,#122d31,#172a3a)}
 :root[data-theme="dark"] .teacher-attention-entry strong{color:#d7f2ef}
 @media(max-width:620px){.attention-hero{align-items:flex-start;flex-direction:column;padding:19px}.attention-summary-grid{grid-template-columns:1fr 1fr;gap:8px}.attention-summary-card{padding:12px}.attention-section-heading h2{font-size:1rem}.attention-item{flex-wrap:wrap;align-items:flex-start;padding:11px}.attention-item-copy{flex-basis:calc(100% - 46px)}.attention-item>.btn{margin-inline-start:44px}.teacher-attention-entry{align-items:flex-start;flex-direction:column}.teacher-attention-entry .btn{width:100%;text-align:center}}
+.attention-nav-badge{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;padding:0 6px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:#f97316;color:#fff;font-size:.68rem;font-weight:900;line-height:1}
+.site-header .admin-nav-link:not(.is-active) .attention-nav-badge{border-color:#fed7aa;background:#fff7ed;color:#c2410c}
+.site-header .admin-nav-link.is-active .attention-nav-badge{border-color:rgba(255,255,255,.4);background:#fff;color:#9a3412}
+:root[data-theme="dark"] .site-header .admin-nav-link:not(.is-active) .attention-nav-badge{border-color:#9a3412;background:#7c2d12;color:#ffedd5}
+:root[data-theme="dark"] .site-header .admin-nav-link.is-active .attention-nav-badge{background:#fff7ed;color:#9a3412}

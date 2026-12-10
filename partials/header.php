@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../lib/bootstrap.php';
 $title = $title ?? $config['app']['name'];
 $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
+require_once __DIR__ . '/../lib/attention_badges.php';
 $adminNav = [
     ['admin/index.php', '⌂', 'داشبورد'],
     ['admin/users.php', '♙', 'کاربران'],
@@ -50,6 +51,7 @@ $teacherNav = [
                     <button class="theme-toggle" type="button" data-theme-toggle aria-label="فعال‌سازی حالت تاریک" aria-pressed="false"><span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span><span data-theme-label>حالت تیره</span></button>
                 <?php endif; ?>
                 <?php $unreadNotifications = function_exists('unread_notification_count') ? unread_notification_count((int)$u['id']) : 0; ?>
+                <?php $attentionBadgeCount = attention_badge_count((int) $u['id'], (string) ($u['role'] ?? '')); ?>
                 <?php if (($u['role'] ?? '') === 'student'): ?><a class="account-header-link" href="<?= e(url('student/account.php')) ?>">حساب کاربری</a><?php endif; ?>
                 <a class="notification-link" href="<?= e(url('notifications.php')) ?>">اعلان‌ها<?php if ($unreadNotifications > 0): ?><span class="notification-badge"><?= e((string)$unreadNotifications) ?></span><?php endif; ?></a>
                 <span><?= e($u['full_name']) ?> — <?= e($u['role']) ?></span>
@@ -64,7 +66,7 @@ $teacherNav = [
                 <div class="admin-nav-links">
                     <?php foreach ($adminNav as [$path, $icon, $label]): ?>
                         <?php $isActive = $currentPage === basename($path); ?>
-                        <a class="admin-nav-link<?= $isActive ? ' is-active' : '' ?>" href="<?= e(url($path)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><span class="admin-nav-icon" aria-hidden="true"><?= e($icon) ?></span><span><?= e($label) ?></span></a>
+                        <a class="admin-nav-link<?= $isActive ? ' is-active' : '' ?>" href="<?= e(url($path)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><span class="admin-nav-icon" aria-hidden="true"><?= e($icon) ?></span><span><?= e($label) ?></span><?php if ($path === 'attention.php' && $attentionBadgeCount > 0): ?><span class="attention-nav-badge" aria-label="<?= number_format($attentionBadgeCount) ?> مورد نیازمند اقدام"><?= $attentionBadgeCount > 99 ? '۹۹+' : number_format($attentionBadgeCount) ?></span><?php endif; ?></a>
                     <?php endforeach; ?>
                 </div>
                 <a class="admin-nav-more" href="<?= e(url('admin/audit_logs.php')) ?>"><span class="admin-nav-icon" aria-hidden="true">⚙</span><span>امنیت و پشتیبان‌گیری</span></a>
@@ -78,7 +80,7 @@ $teacherNav = [
                 <div class="teacher-nav-links">
                     <?php foreach ($teacherNav as [$path, $icon, $label, $pages]): ?>
                         <?php $isActive = in_array($currentPage, $pages, true); ?>
-                        <a class="teacher-nav-link<?= $isActive ? ' is-active' : '' ?>" href="<?= e(url($path)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><span class="teacher-nav-icon" aria-hidden="true"><?= e($icon) ?></span><span><?= e($label) ?></span></a>
+                        <a class="teacher-nav-link<?= $isActive ? ' is-active' : '' ?>" href="<?= e(url($path)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><span class="teacher-nav-icon" aria-hidden="true"><?= e($icon) ?></span><span><?= e($label) ?></span><?php if ($path === 'attention.php' && $attentionBadgeCount > 0): ?><span class="attention-nav-badge" aria-label="<?= number_format($attentionBadgeCount) ?> مورد نیازمند اقدام"><?= $attentionBadgeCount > 99 ? '۹۹+' : number_format($attentionBadgeCount) ?></span><?php endif; ?></a>
                     <?php endforeach; ?>
                 </div>
             </div>
