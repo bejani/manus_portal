@@ -2,6 +2,14 @@
 require_once __DIR__ . '/../lib/bootstrap.php';
 require_role('student');
 $uid = (int) current_user()['id'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+    if (post_string('action') === 'mark_feedback_notifications_read') {
+        $markRead = db()->prepare("UPDATE notifications SET is_read=1, read_at=NOW() WHERE user_id=? AND type='feedback' AND is_read=0");
+        $markRead->execute([$uid]);
+    }
+    redirect('student/feedback.php');
+}
 $stmt = db()->prepare('SELECT f.*,a.full_name author_name,c.title class_title FROM feedback_notes f JOIN users a ON a.id=f.author_id LEFT JOIN classes c ON c.id=f.class_id WHERE f.student_id=? AND f.is_visible=1 ORDER BY f.created_at DESC,f.id DESC');
 $stmt->execute([$uid]); $notes = $stmt->fetchAll();
 $title='بازخوردهای آموزشی'; require __DIR__ . '/../partials/header.php';

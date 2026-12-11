@@ -709,9 +709,20 @@ body.page-exams .page-content>.card{border-color:#d3c5ff;box-shadow:0 12px 30px 
 .portal-dialog-danger .portal-dialog-actions [data-dialog-accept]{background:linear-gradient(135deg,#dc2626,#ea580c);box-shadow:0 7px 17px rgba(220,38,38,.2)}
 .portal-dialog-success .portal-dialog-icon{border-color:#a7f3d0;background:linear-gradient(145deg,#d1fae5,#ccfbf1);color:#047857}
 .portal-dialog-info .portal-dialog-icon{border-color:#bae6fd;background:linear-gradient(145deg,#e0f2fe,#cffafe);color:#0369a1}
+.student-feedback-alert{width:min(500px,calc(100vw - 24px));max-width:none;max-height:min(90vh,720px);padding:0;border:1px solid rgba(255,255,255,.9);border-radius:24px;background:transparent;color:#1e293b;overflow:visible}
+.student-feedback-alert::backdrop{background:rgba(15,23,42,.62);backdrop-filter:blur(5px)}
+.student-feedback-alert-card{display:flex;flex-direction:column;align-items:center;padding:30px 28px 24px;border:1px solid #bae6fd;border-radius:24px;background:radial-gradient(circle at 50% 0,rgba(224,242,254,.9),transparent 44%),linear-gradient(145deg,#fff 0%,#f8fdff 62%,#eff6ff 100%);box-shadow:0 28px 85px rgba(15,23,42,.32);text-align:center;animation:portalDialogRise .22s cubic-bezier(.2,.8,.2,1)}
+.student-feedback-alert-icon{display:grid;width:58px;height:58px;place-items:center;border:1px solid #bae6fd;border-radius:19px;background:linear-gradient(145deg,#e0f2fe,#cffafe);color:#0369a1;font-size:1.6rem;font-weight:900}
+.student-feedback-alert h2{margin:13px 0 7px;color:#164e63;font-size:1.22rem;font-weight:900}
+.student-feedback-alert-message{max-width:420px;margin:0;color:#475569;font-size:.9rem;line-height:1.9}
+.student-feedback-alert-actions{display:flex;justify-content:center;gap:10px;width:100%;margin-top:22px}
+.student-feedback-alert-actions button,.student-feedback-alert-actions a{display:inline-flex;min-width:140px;min-height:44px;align-items:center;justify-content:center;padding:9px 16px;border:0;border-radius:11px;background:linear-gradient(135deg,#0369a1,#0891b2);color:#fff;text-decoration:none;cursor:pointer;font:inherit;font-size:.84rem;font-weight:800;box-shadow:0 7px 17px rgba(3,105,161,.2)}
+.student-feedback-alert-actions [data-feedback-alert-dismiss]{border:1px solid #dbe2ec;background:#fff;color:#475569;box-shadow:none}
+.student-feedback-alert-actions button:focus-visible,.student-feedback-alert-actions a:focus-visible{outline:3px solid #38bdf8;outline-offset:3px}
 @keyframes portalDialogRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes portalBackdropIn{from{opacity:0}to{opacity:1}}
 @media(max-width:560px){.flash-stack{inset-block-start:10px;inset-inline-end:10px;width:calc(100vw - 20px)}.flash-alert{grid-template-columns:34px minmax(0,1fr) 28px;padding:11px}.flash-alert-icon{width:33px;height:33px}.portal-dialog{width:calc(100vw - 22px)}.portal-dialog-card{padding:24px 18px 19px;border-radius:20px}.portal-dialog h2{font-size:1.1rem}.portal-dialog-actions{flex-direction:column-reverse}.portal-dialog-actions button{width:100%}}
+@media(max-width:560px){.student-feedback-alert{width:calc(100vw - 22px)}.student-feedback-alert-card{padding:24px 18px 19px;border-radius:20px}.student-feedback-alert h2{font-size:1.1rem}.student-feedback-alert-actions{flex-direction:column-reverse}.student-feedback-alert-actions button,.student-feedback-alert-actions a{width:100%}}
 @media(prefers-reduced-motion:reduce){.flash-alert,.portal-dialog-card,.portal-dialog::backdrop{animation:none}.flash-alert-leaving{transition:none}.portal-dialog-actions button{transition:none}}
 
 
